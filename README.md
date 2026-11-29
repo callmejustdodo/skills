@@ -134,7 +134,7 @@ Or invoke it directly from your product project: `/product-planning` in Claude C
 The skill:
 1. Interviews you in focused rounds about real usage, priorities, and reasons, and leaves product decisions to you unless you delegate them
 2. Writes seven planning documents (one-pager → PRD → user stories → screens/flows → tech spec → frontend → backend) plus `implementation_plan.md` under `documentations/`, one at a time (or together, if you ask), and waits for your confirmation on each
-3. After the screens/flows document, builds an HTML mockup at `documentations/mockups/index.html` and waits for separate approval before any technical design
+3. After the screens/flows document, builds an HTML mockup at `documentations/mockups/index.html` on a Figma-style screen board (`documentations/board.html`) that shows every screen side by side and later collects the built screens next to their mockups, and waits for separate approval before any technical design
 4. Proposes a starting stack (Next.js + Supabase for web, Swift or React Native for apps) and records your choice or explicit delegation
 
 Questions and replies follow your language. The documents are always written in English, quoting your own words with an English gloss; mockup UI copy uses your end users' language. It resumes from existing documents and re-reviews only what a changed decision affects. No external service or API key is required. Optional companion skills are listed in [skill-options.md](./product-planning/references/skill-options.md).

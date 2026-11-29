@@ -130,6 +130,7 @@ Read and reconcile the seven preceding documents and approved mockups first. Thi
 Include:
 
 - Goal, document reading order and relative links, approved mockup revision/link, current code state, and exclusions.
+- The screen board as the shared view of progress: each task that delivers a screen adds a `Built` frame with the same SC ID and viewport to `documentations/board.html`, loading the running app at that state, beside or under its mockup frame. The task's verification compares the two frames. Adding frames does not change the mockup approval.
 - A dependency order that delivers a minimal working user flow early. Mark parallel work only when shared-file conflicts are absent.
 - Each task includes the following information.
 

@@ -31,6 +31,7 @@ documentations/
 ├── 1_product_requirements_documentation.md
 ├── 2_user_stories.md
 ├── 3_screen_list_and_user_flows.md
+├── board.html
 ├── mockups/
 │   └── index.html
 ├── 4_techspec.md
