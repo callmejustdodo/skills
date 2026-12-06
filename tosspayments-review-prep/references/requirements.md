@@ -2,7 +2,7 @@
 
 What the contract team and the card companies check, as a list you can audit a site against. Each item has an ID; cite it in the gap report.
 
-**Sources and dates.** A contract-guidance email from `contract@tosspayments.com` (received 2026-10-09), the public [계약과정 FAQ](https://www.notion.so/tosspublic/FAQ-78932357c9c34620bb8e1f311b2b14cc) (read 2026-12-07), and the attached 결제경로 guide (dated 2024-07-01). Toss Payments changes these. **The user's own email and its attachment win over this file**: when they differ, follow the email and tell the user what differed.
+**Sources and dates.** A contract-guidance email from `contract@tosspayments.com` (received 2026-10-09), the public [계약과정 FAQ](https://www.notion.so/tosspublic/FAQ-78932357c9c34620bb8e1f311b2b14cc) (read 2026-12-07), and the attached 결제경로 guide (dated 2024-07-01). Section G (통신판매업 신고) comes from other sources, named there. Toss Payments changes these. **The user's own email and its attachment win over this file**: when they differ, follow the email and tell the user what differed.
 
 ## A. Answers the contract team asks for (reply to the email)
 
@@ -55,7 +55,7 @@ Service period (서비스 제공기간) is the longest time from the buyer's pay
 |----|-------|
 | C10 | 상호명, 대표자명, 사업자등록번호, 사업장 주소, 유선번호 are all present. 070, 0505, 전국대표번호, 080 and mobile numbers are accepted as the phone number |
 | C11 | Every value matches the 사업자등록증 exactly. A mismatch is rejected |
-| C12 | 통신판매업신고번호 is shown if the business has one. The 결제경로 guide lists it among the footer items, while the FAQ says the contract and review can go ahead without the number. If the business has none yet, say so in the reply instead of inventing one |
+| C12 | 통신판매업신고번호 is shown if the business has one. The 결제경로 guide lists it among the footer items, while the FAQ says the contract and review can go ahead without the number. If the business has none yet, say so in the reply instead of inventing one. See [section G](#g-통신판매업-신고-mail-order-business-report) |
 
 **Payment window**
 
@@ -97,3 +97,18 @@ Documents are uploaded through the link in the edit-permission email from the co
 - Contract questions: reply to the contract email.
 - Integration questions (not the contract team): techsupport@tosspayments.com, or 고객센터 1544-7772 (내선 2 → 4). Answers take 1 to 2 business days.
 - Everything else: 고객센터 1544-7772.
+
+## G. 통신판매업 신고 (mail-order business report)
+
+Users often ask whether they must file this before applying. They do not.
+
+| ID | Fact |
+|----|------|
+| G1 | **Not needed to apply.** The FAQ says the PG contract and the card-company review both go ahead with or without a 통신판매신고번호, including while the report is in progress |
+| G2 | **The PG contract usually comes first.** The report needs a 구매안전서비스 이용확인증. A shop on its own domain gets it from a bank or its PG company, so the order is 사업자등록 → PG 가입 → 이용확인증 발급 → 통신판매업 신고 (정부24 or the 시·군·구 office) |
+| G3 | **Who is exempt from reporting.** Under the 공정거래위원회 「통신판매업 신고 면제 기준에 대한 고시」: fewer than 50 mail-order transactions in the previous year, or a 간이과세자 under the 부가가치세법 |
+| G4 | A corporation cannot be a 간이과세자, so only the transaction count applies to it. A new business has no previous-year transactions, so it falls under the count for its first year; passing 50 in a year brings the duty the next year |
+| G5 | The exemption covers the report only. Showing business information, the refund rules and the other 전자상거래법 duties still apply |
+| G6 | After reporting, the 통신판매업신고번호 goes on the sales pages (C12). Adding it to the footer changes an item that must stay fixed during card-company review (E4), so add it before the review starts or after it ends, or ask the contract team first. The report is free; a 등록면허세 is charged afterwards |
+
+**Sources for this section** (read 2026-12-07): the FAQ for G1; Toss Payments' blog posts on [통신판매업신고](https://www.tosspayments.com/blog/articles/sales-registration) and the [구매안전서비스 이용확인증](https://www.tosspayments.com/blog/articles/semo-4) for G2 and G6; for G3 to G5, an FTC decision quoting the notice and secondary guides, not the notice's full text. The latest revision found is 공정거래위원회고시 제2022-4호 (in force 2022-04-05). This is not legal advice: before the user decides not to report, have them check the [notice on 국가법령정보센터](https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000191541) or ask the 시·군·구 office.
