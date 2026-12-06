@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a Toss Payments review prep that audits your site and drafts the contract reply, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -21,6 +21,7 @@ npx skills add callmejustdodo/skills --skill card-news-publish
 npx skills add callmejustdodo/skills --skill korean-tax-invoice
 npx skills add callmejustdodo/skills --skill ntfy-done-hook
 npx skills add callmejustdodo/skills --skill korean-design
+npx skills add callmejustdodo/skills --skill tosspayments-review-prep
 ```
 
 ## Skills
@@ -35,17 +36,18 @@ npx skills add callmejustdodo/skills --skill korean-design
 | [`korean-tax-invoice`](./korean-tax-invoice) | Issues Korean e-tax invoices (세금계산서) via Bolta, with guards against duplicate and wrong issuance. Vendored from [sdkfile/korean-tax-invoice](https://github.com/sdkfile/korean-tax-invoice). |
 | [`ntfy-done-hook`](./ntfy-done-hook) | Pushes an [ntfy](https://ntfy.sh) notification to your phone when Claude Code finishes or needs your answer, with a summary of the last work, the session, and the device. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
+| [`tosspayments-review-prep`](./tosspayments-review-prep) | Prepares a business for Toss Payments (토스페이먼츠) contract and card-company review: reads the contract email, audits the site against the review requirements, builds the 결제경로 PPT from screen captures, and saves the reply as a Gmail draft (never sends). |
 
 ## Prerequisites
 
 | Dependency | Required by | Install |
 |------------|-------------|---------|
-| [`gws`](https://github.com/nicholasgasior/gws) | followup-mail | See gws docs |
+| [`gws`](https://github.com/nicholasgasior/gws) | followup-mail, tosspayments-review-prep (optional: reads the email and saves the draft) | See gws docs |
 | [`ntn`](https://ntn.dev) | voice-memo-2-meeting-note | `curl -fsSL https://ntn.dev \| bash` |
 | `ELEVENLABS_API_KEY` | voice-memo-2-meeting-note | [elevenlabs.io](https://elevenlabs.io) |
 | `ffprobe` | voice-memo-2-meeting-note | `brew install ffmpeg` |
 | `python3` + `elevenlabs` SDK | voice-memo-2-meeting-note | `pip install elevenlabs` |
-| [`uv`](https://docs.astral.sh/uv/) | card-news-publish | `brew install uv` |
+| [`uv`](https://docs.astral.sh/uv/) | card-news-publish, tosspayments-review-prep | `brew install uv` |
 | Slack app (Socket Mode), Meta Instagram/Threads tokens, Supabase project | card-news-publish | See [`card-news-publish/SKILL.md`](./card-news-publish/SKILL.md); keys go in `card-news-publish/.env` |
 | Node.js 18+ + one-time build | korean-tax-invoice | `cd korean-tax-invoice && npm install && npm run build` |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
@@ -223,6 +225,21 @@ The skill:
 SEED and Bezier (Apache-2.0) and Montage (MIT) are open source. TDS is licensed for Apps in Toss only, so the skill uses its published measurements as reference and never installs TDS packages or loads Toss Product Sans.
 
 The checker runs on its own too: `node korean-design/scripts/check-korean-ui.mjs <file-or-dir>`. Tests: `node --test korean-design/tests/check-korean-ui.test.mjs`.
+
+### tosspayments-review-prep
+
+Trigger by saying things like:
+- "토스페이먼츠 심사 준비해줘", "PG 심사 준비"
+- "결제경로 파일 만들어줘", "토스페이먼츠 계약 메일 회신 써줘"
+
+The skill:
+1. Reads the contract-guidance email from `contract@tosspayments.com` and tells you the reply deadline (an application with no reply for a month is cancelled)
+2. Audits your live site against the review requirements: products and prices, refund policy and service period, footer business information, payment window
+3. Asks you for the answers the contract team needs, and reports blockers and what to fix before replying
+4. Builds the 결제경로 PPTX from your whole-screen captures (`scripts/build_payment_path.py`)
+5. Saves the reply in the same thread as a Gmail draft with the PPTX attached
+
+It never sends the reply, never completes a payment, and leaves the test account for you to type in. No API key is needed. The requirements it checks are listed, with their sources and dates, in [requirements.md](./tosspayments-review-prep/references/requirements.md).
 
 ## Config (`.env`)
 
