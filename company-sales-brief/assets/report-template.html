@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>{{회사명}} 기업 분석 리포트</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8.5pt "Apple SD Gothic Neo", sans-serif; color: #8a90a2; }
+    @bottom-left { content: "{{회사명}}({{도메인}}) 기업 분석 · {{작성일 YYYY.MM.DD}}"; font: 8.5pt "Apple SD Gothic Neo", sans-serif; color: #8a90a2; }
+  }
+  @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+
+  :root {
+    --ink: #161a26;
+    --sub: #4a5063;
+    --mute: #8a90a2;
+    --line: #e2e5ee;
+    --bg-soft: #f5f6fa;
+    --accent: #2f4fd8;
+    --accent-soft: #e9edfd;
+    --hi: #c8372d;  --hi-soft: #fcebea;
+    --mid: #b7791f; --mid-soft: #fdf3e1;
+    --lo: #2f7d55;  --lo-soft: #e7f4ec;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: #fff; color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font-size: 9.6pt; line-height: 1.55; word-break: keep-all; overflow-wrap: break-word;
+  }
+  h1, h2, h3 { line-height: 1.3; margin: 0; }
+  h2 {
+    font-size: 16pt; font-weight: 800; letter-spacing: -0.3px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--ink); margin: 0 0 14px;
+  }
+  h2 .no { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 11pt; font-weight: 700; margin: 14px 0 6px; }
+  p { margin: 0 0 8px; }
+  ul { margin: 4px 0 10px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .section { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .muted { color: var(--mute); }
+  .sub { color: var(--sub); }
+  .small { font-size: 8.8pt; }
+  b, strong { font-weight: 700; }
+
+  /* cover */
+  .cover { height: 258mm; display: flex; flex-direction: column; }
+  .cover .tag { display: inline-block; font-size: 9pt; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 4px; }
+  .cover h1 { font-size: 30pt; font-weight: 800; letter-spacing: -0.8px; margin: 18px 0 6px; }
+  .cover .lead { font-size: 13pt; color: var(--sub); margin-bottom: 22px; }
+  .cover .meta { display: grid; grid-template-columns: 90px 1fr; gap: 4px 12px; font-size: 9.5pt; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cover .meta dt { color: var(--mute); }
+  .cover .meta dd { margin: 0; }
+  .cover figure { margin: 22px 0 0; }
+  .cover .shot { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
+  .cover .foot { margin-top: auto; font-size: 8.5pt; color: var(--mute); }
+
+  /* page-1 call brief */
+  .brief { height: 261mm; display: flex; flex-direction: column; font-size: 9pt; line-height: 1.5; }
+  .bhead { display: grid; grid-template-columns: 1fr 245px; gap: 14px; align-items: end; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  .bhead .tag { display: inline-block; font-size: 8pt; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 4px; }
+  .bhead h1 { font-size: 21pt; font-weight: 800; letter-spacing: -0.6px; margin: 6px 0 2px; }
+  .bhead .lead { font-size: 9.5pt; color: var(--sub); }
+  .bmeta { display: grid; grid-template-columns: 58px 1fr; gap: 2px 8px; margin: 0; font-size: 8.4pt; }
+  .bmeta dt { color: var(--mute); } .bmeta dd { margin: 0; }
+  .snap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+  .snap > div { background: var(--bg-soft); border-radius: 5px; padding: 7px 9px; font-size: 8.4pt; line-height: 1.45; }
+  .snap b { display: block; font-size: 8pt; color: var(--accent); margin-bottom: 1px; }
+  .bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+  .bcol { display: flex; flex-direction: column; gap: 8px; }
+  .bbox { border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; }
+  .bbox.accent { border: 1.5px solid var(--accent); background: #f8f9ff; flex: 1; }
+  .bt { font-size: 10.4pt; font-weight: 800; margin-bottom: 5px; color: var(--ink); }
+  .bbox.accent .bt { color: var(--accent); }
+  ol.tight, ul.tight { margin: 0; padding-left: 15px; }
+  ol.tight li, ul.tight li { margin: 1px 0 3px; }
+  .sp { display: grid; grid-template-columns: 32px 1fr; gap: 5px; padding: 7px 0; border-top: 1px dashed #d5dbf3; }
+  .bt + .sp { border-top: none; padding-top: 0; }
+  .sp .k { font-weight: 800; color: #fff; background: var(--accent); border-radius: 4px; font-size: 7.6pt; text-align: center; height: 16px; line-height: 16px; margin-top: 1px; }
+  .offer { margin-top: 8px; background: #fff; border: 1px solid #d5dbf3; border-radius: 6px; padding: 8px 10px; }
+  .offer .ot { font-weight: 800; font-size: 9.2pt; margin-bottom: 4px; }
+  .orow { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; padding: 2px 0; }
+  .orow span { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 7.6pt; font-weight: 800; text-align: center; line-height: 16px; }
+  .orow em { font-style: normal; font-size: 8pt; color: var(--accent); font-weight: 700; }
+  .ometric { margin-top: 5px; font-size: 8pt; color: var(--sub); border-top: 1px dashed var(--line); padding-top: 4px; }
+  .obj { padding: 4px 0; border-top: 1px dashed var(--line); }
+  .bt + .obj { border-top: none; }
+  .warnline { margin-top: 5px; font-size: 7.9pt; color: var(--hi); background: var(--hi-soft); border-radius: 4px; padding: 4px 7px; }
+  .steps { display: flex; gap: 3px; margin: 2px 0 5px; }
+  .steps span { flex: 1; text-align: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 7.6pt; border-radius: 3px; padding: 2px 0; }
+  ul.q li { font-size: 8.7pt; }
+  .bfoot { margin-top: 6px; font-size: 7.4pt; color: var(--mute); border-top: 1px solid var(--line); padding-top: 4px; }
+
+  /* kpi */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 16px; }
+  .kpi { background: var(--bg-soft); border-radius: 6px; padding: 10px 12px; }
+  .kpi .v { font-size: 15pt; font-weight: 800; letter-spacing: -0.4px; }
+  .kpi .l { font-size: 8.5pt; color: var(--sub); line-height: 1.4; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.8pt; line-height: 1.5; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg-soft); font-weight: 700; color: var(--sub); font-size: 8.6pt; }
+  tr { break-inside: avoid; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.kv th { width: 120px; background: none; color: var(--mute); font-weight: 600; }
+
+  /* callouts */
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 8px 0 14px; }
+  .callout.warn { border-color: var(--hi); background: var(--hi-soft); }
+  .callout .h { font-weight: 700; margin-bottom: 4px; }
+
+  .sev { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+  .sev.hi { color: var(--hi); background: var(--hi-soft); }
+  .sev.mid { color: var(--mid); background: var(--mid-soft); }
+  .sev.lo { color: var(--lo); background: var(--lo-soft); }
+
+  /* summary bullets */
+  .keypoints { list-style: none; padding: 0; margin: 0 0 12px; }
+  .keypoints li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .keypoints .n { font-weight: 800; color: var(--accent); }
+
+  /* funnel */
+  .funnel { margin: 8px 0 14px; }
+  .fstep { display: grid; grid-template-columns: 1fr 92px; align-items: center; margin: 0 auto 3px; border-radius: 5px; color: #fff; padding: 5px 12px; font-size: 8.8pt; line-height: 1.4; }
+  .fstep .t { font-weight: 700; display: inline; }
+  .fstep .d { font-size: 8pt; opacity: .9; display: inline; margin-left: 8px; }
+  .fstep .p { text-align: right; font-weight: 800; font-size: 10pt; white-space: nowrap; }
+  .f1 { width: 100%; background: #8fa3ef; }
+  .f2 { width: 93%; background: #6f88ea; }
+  .f3 { width: 86%; background: #536fe2; }
+  .f4 { width: 79%; background: #3c59da; }
+  .f5 { width: 72%; background: #2a45bd; }
+  .f6 { width: 65%; background: #1d3290; }
+
+  /* swot */
+  .swot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 14px; }
+  .swot > div { border-radius: 6px; padding: 10px 12px; font-size: 9pt; break-inside: avoid; }
+  .swot h4 { margin: 0 0 4px; font-size: 10pt; }
+  .swot ul { margin: 0; padding-left: 16px; }
+  .s { background: #e9f1fe; } .w { background: #fdeeed; } .o { background: #e8f5ee; } .th { background: #fdf4e3; }
+
+  /* score */
+  .bar { display: inline-block; width: 70px; height: 7px; background: var(--line); border-radius: 4px; vertical-align: middle; margin-right: 6px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; }
+
+  figure { margin: 8px 0 14px; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 5px; display: block; }
+  figcaption { font-size: 8.5pt; color: var(--mute); margin-top: 4px; }
+  .figrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .figrow.compact img { height: 120px; object-fit: cover; object-position: center top; }
+
+  /* value-chain flow */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 10px; }
+  .fl { position: relative; background: var(--bg-soft); border: 1.5px solid var(--line); border-radius: 6px; padding: 7px 8px; font-size: 8.6pt; line-height: 1.35; }
+  .fl b { display: block; font-size: 9.2pt; margin-bottom: 2px; }
+  .fl span { color: var(--sub); }
+  .fl.hot { border-color: var(--accent); background: var(--accent-soft); }
+
+  table.prod { font-size: 8.4pt; }
+  table.prod td, table.prod th { padding: 5px 6px; }
+
+  /* impact/effort matrix */
+  .matrix { display: grid; grid-template-columns: 18px 1fr 1fr; grid-template-rows: auto auto auto; gap: 6px; margin: 10px 0 12px; font-size: 8.6pt; }
+  .matrix .ax-y { grid-row: 1 / span 2; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; color: var(--mute); font-size: 8pt; }
+  .matrix .ax-x { grid-column: 2 / span 2; text-align: right; color: var(--mute); font-size: 8pt; }
+  .matrix .q { border-radius: 6px; padding: 8px 10px; line-height: 1.45; }
+  .matrix .qh { font-weight: 700; font-size: 9pt; margin-bottom: 2px; }
+  .matrix .qh span { font-weight: 400; color: var(--sub); font-size: 8pt; }
+  .q1 { background: var(--lo-soft); } .q2 { background: var(--accent-soft); }
+  .q3 { background: var(--bg-soft); } .q4 { background: var(--mid-soft); }
+
+  /* sales phases & do/don't */
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 12px; }
+  .ph { background: var(--bg-soft); border-radius: 6px; padding: 7px 9px; font-size: 8.4pt; line-height: 1.4; border-top: 3px solid #b9c4f3; }
+  .ph.hot { background: var(--accent-soft); border-top-color: var(--accent); }
+  .ph .pn { font-size: 7.6pt; color: var(--accent); font-weight: 700; }
+  .ph b { display: block; font-size: 9.4pt; margin: 1px 0 2px; }
+  .ph span { color: var(--sub); }
+  .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; font-size: 8.8pt; }
+  .dodont > div { border-radius: 6px; padding: 8px 10px; }
+  .dodont ul { margin: 2px 0 0; padding-left: 16px; }
+  .do { background: var(--lo-soft); } .dont { background: var(--hi-soft); }
+
+  .src { font-size: 8.3pt; color: var(--sub); }
+  .src li { margin: 1px 0; word-break: break-all; }
+</style>
+</head>
+<body>
+<!--
+  company-sales-brief 리포트 템플릿.
+  - {{...}}는 채울 자리, HTML 주석은 작성 지침이다. 주석 속 {{ }}는 렌더링되지 않으니 지우지 않아도 된다.
+    채우지 않은 자리는 render_pdf.py가 경고한다.
+  - 장 구성과 각 장에 무엇을 쓰는지: references/report-structure.md
+  - 세일즈 포인트·설득 전략 작성법: references/sales-playbook.md
+  - 분석 모드(세일즈 맥락이 없을 때): 아래 세일즈 브리핑 <section class="brief">를 바로 뒤 주석에 있는
+    '한 장 요약' 블록으로 바꾸고, 9·10장을 지운 뒤 11·12장 번호를 09·10으로 당긴다.
+  - 장마다 class="section"이 새 페이지를 연다. 1페이지는 정확히 한 장이어야 한다 (render_pdf.py --brief로 점검).
+-->
+
+<!-- ============ PAGE 1: CALL BRIEF (세일즈 모드) ============ -->
+<section class="brief">
+  <div class="bhead">
+    <div>
+      <span class="tag">CALL BRIEF · 1페이지 요약</span>
+      <h1>{{회사명}} 통화 브리핑</h1>
+      <div class="lead">{{니즈}} 제안을 위한 사전 리포트 · {{도메인}}</div>
+    </div>
+    <dl class="bmeta">
+      <dt>통화</dt><dd>{{YYYY.MM.DD(요일)}} · {{상대 회사}} {{상대 이름·직함}}</dd>
+      <dt>상대 니즈</dt><dd>{{상대가 밝힌 니즈}}</dd>
+      <dt>통화 목표</dt><dd><b>{{이번 통화로 얻을 다음 단계, 예: 의사결정자 포함 30분 데모 확정}}</b></dd>
+    </dl>
+  </div>
+
+  <div class="snap">
+    <div><b>무엇을 하나</b>{{한 줄 사업 정의 (운영 주체 포함)}}</div>
+    <div><b>돈 버는 방식</b>{{주요 상품과 가격대}}</div>
+    <div><b>규모 신호</b>{{회원·고객·리뷰 수, 업력, 진행 중인 일정}}</div>
+    <div><b>의사결정</b>{{최종 결정자 추정과 통화 상대의 역할}}</div>
+  </div>
+
+  <div class="bgrid">
+    <div class="bcol">
+      <div class="bbox">
+        <div class="bt">상대의 {{니즈}} 병목 (추정 Top 3)</div>
+        <ol class="tight">
+          <li><b>{{병목 1}}:</b> {{근거가 된 관찰 사실, 숫자 포함}}</li>
+          <li><b>{{병목 2}}:</b> {{근거}}</li>
+          <li><b>{{병목 3}}:</b> {{근거}}</li>
+        </ol>
+      </div>
+      <div class="bbox accent">
+        <div class="bt">세일즈 포인트</div>
+        <!-- 4~5개. 굵은 줄 = 우리가 제공하는 것, 다음 줄 = 상대의 언어로 된 한 문장 + 숫자 효과(가정이면 '가정') -->
+        <div class="sp"><span class="k">SP1</span><div><b>{{제공 내용}}</b><br>“{{상대에게 할 한 문장}}” {{효과 수치 (가정)}}</div></div>
+        <div class="sp"><span class="k">SP2</span><div><b>{{제공 내용}}</b><br>“{{한 문장}}” {{효과}}</div></div>
+        <div class="sp"><span class="k">SP3</span><div><b>{{퀵윈}}</b><br>“{{한 문장}}” {{효과}}</div></div>
+        <div class="sp"><span class="k">SP4</span><div><b>{{사례화·공동 마케팅 등}}</b><br>{{효과}}</div></div>
+        <div class="offer">
+          <div class="ot">첫 오퍼 (통화에서 제시할 순서)</div>
+          <div class="orow"><span>0</span>{{무료로 줄 수 있는 것}} <em>{{시점}}</em></div>
+          <div class="orow"><span>1</span>{{퀵윈}} <em>{{기간}}</em></div>
+          <div class="orow"><span>2</span>{{파일럿}} <em>{{기간}}</em></div>
+          <div class="ometric">파일럿 성공 지표: {{지표 3~4개}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bcol">
+      <div class="bbox">
+        <div class="bt">설득 전략</div>
+        <ol class="tight">
+          <li><b>{{원칙}}:</b> {{어떻게 말할지}}</li>
+          <li><b>{{원칙}}:</b> {{…}}</li>
+          <li><b>{{원칙}}:</b> {{…}}</li>
+          <li><b>{{원칙}}:</b> {{…}}</li>
+        </ol>
+        <div class="warnline">⚠ {{통화에서 꺼내지 말 것 (예: 공개 자료의 약점을 직접 지적)과 대신 할 말}}</div>
+      </div>
+      <div class="bbox">
+        <div class="bt">예상 반론 → 대응</div>
+        <div class="obj"><b>“{{반론}}”</b> → {{대응}}</div>
+        <div class="obj"><b>“{{반론}}”</b> → {{대응}}</div>
+        <div class="obj"><b>“{{반론}}”</b> → {{대응}}</div>
+      </div>
+      <div class="bbox">
+        <div class="bt">통화 흐름 ({{N}}분)과 꼭 물을 질문</div>
+        <div class="steps"><span>① 라포 3’</span><span>② 질문 8’</span><span>③ 제안 5’</span><span>④ 진단 2’</span><span>⑤ 일정 2’</span></div>
+        <ul class="tight q">
+          <li>{{병목을 상대 입으로 확인하는 질문}}</li>
+          <li>{{숫자를 얻는 질문 (ROI 계산용)}}</li>
+          <li>{{운영 인원·역할 질문}}</li>
+          <li>{{지금 데이터·도구를 어떻게 관리하는지 질문}}</li>
+          <li>{{의사결정 구조·일정 질문}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bfoot">근거와 상세: 9장 {{니즈}} 기회 · 10장 세일즈 전략 상세 &nbsp;|&nbsp; 공개 정보로 작성한 외부 분석이며, 회사가 밝힌 수치는 검증하지 않았습니다. 금액 효과는 가정치입니다.</div>
+</section>
+
+<!-- 분석 모드 1페이지: 위 <section class="brief">…</section> 전체를 아래 블록으로 바꾼다.
+
+<section class="brief">
+  <div class="bhead">
+    <div>
+      <span class="tag">COMPANY BRIEF · 1페이지 요약</span>
+      <h1>{{회사명}} 기업 분석</h1>
+      <div class="lead">{{한 줄 사업 정의}} · {{도메인}}</div>
+    </div>
+    <dl class="bmeta">
+      <dt>작성일</dt><dd>{{YYYY.MM.DD}}</dd>
+      <dt>운영 주체</dt><dd>{{상호 · 법인/개인 · 대표자}}</dd>
+      <dt>한 줄 판단</dt><dd><b>{{가장 중요한 결론}}</b></dd>
+    </dl>
+  </div>
+  <div class="snap">
+    <div><b>무엇을 하나</b>{{…}}</div>
+    <div><b>돈 버는 방식</b>{{…}}</div>
+    <div><b>규모 신호</b>{{…}}</div>
+    <div><b>업력</b>{{도메인·신고·커뮤니티 시점}}</div>
+  </div>
+  <div class="bgrid">
+    <div class="bcol">
+      <div class="bbox accent">
+        <div class="bt">핵심 지표</div>
+        <ul class="tight"><li><b>{{지표}}:</b> {{값과 출처}}</li></ul>
+      </div>
+      <div class="bbox">
+        <div class="bt">강점</div>
+        <ol class="tight"><li>{{…}}</li><li>{{…}}</li><li>{{…}}</li></ol>
+      </div>
+    </div>
+    <div class="bcol">
+      <div class="bbox">
+        <div class="bt">약점·리스크</div>
+        <ol class="tight"><li>{{…}}</li><li>{{…}}</li><li>{{…}}</li></ol>
+        <div class="warnline">⚠ {{가장 큰 리스크 한 줄}}</div>
+      </div>
+      <div class="bbox">
+        <div class="bt">먼저 확인할 것</div>
+        <ul class="tight q"><li>{{…}}</li><li>{{…}}</li><li>{{…}}</li><li>{{…}}</li><li>{{…}}</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="bfoot">근거와 상세: 1~8장 &nbsp;|&nbsp; 공개 정보로 작성한 외부 분석이며, 회사가 밝힌 수치는 검증하지 않았습니다.</div>
+</section>
+-->
+
+<!-- ============ 01 핵심 요약 ============ -->
+<section class="section">
+  <h2><span class="no">01</span>핵심 요약</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">{{값}}</div><div class="l">{{설명}}</div></div>
+    <div class="kpi"><div class="v">{{값}}</div><div class="l">{{설명}}</div></div>
+    <div class="kpi"><div class="v">{{값}}</div><div class="l">{{설명}}</div></div>
+    <div class="kpi"><div class="v">{{값}}</div><div class="l">{{설명}}</div></div>
+  </div>
+  <ul class="keypoints">
+    <!-- 6~7개: 무엇을 하는 회사 / 수익 구조 / 차별점 / 단계 신호 / 가장 큰 약점 / 사이트 상태 / 니즈 관점 -->
+    <li><span class="n">1</span><div><b>{{소제목}}.</b> {{2~3문장}}</div></li>
+  </ul>
+  <div class="callout">
+    <div class="h">종합 판단</div>
+    {{3~4문장. 마지막 문장은 먼저 확인할 것}}
+  </div>
+</section>
+
+<!-- ============ 02 회사 개요 ============ -->
+<section class="section">
+  <h2><span class="no">02</span>회사 개요</h2>
+  <table class="kv avoid">
+    <tr><th>브랜드</th><td>{{…}}</td></tr>
+    <tr><th>운영 사업자</th><td>{{상호 · 법인/개인 · 대표자}}</td></tr>
+    <tr><th>사업자 정보</th><td>{{사업자등록번호 · 통신판매업 신고번호}}</td></tr>
+    <tr><th>소재지</th><td>{{시·군·구까지만}}</td></tr>
+    <tr><th>사업 분야</th><td>{{…}}</td></tr>
+    <tr><th>핵심 인물</th><td>{{공개된 직함과 역할}}</td></tr>
+    <tr><th>웹·결제 인프라</th><td>{{플랫폼, 판매 채널}}</td></tr>
+    <tr><th>도메인</th><td>{{도메인 · 등록일 · 등록기관}}</td></tr>
+    <tr><th>커뮤니티·채널</th><td>{{…}}</td></tr>
+  </table>
+  <h3>연혁 (공개 자료 기준으로 재구성)</h3>
+  <table class="avoid">
+    <tr><th style="width:110px">시점</th><th>내용</th><th style="width:150px">근거</th></tr>
+    <tr><td>{{YYYY.MM}}</td><td>{{…}}</td><td>{{출처}}</td></tr>
+  </table>
+  <h3>브랜드 체계</h3>
+  <p>{{이름이 여러 개면 정리. 검색 노출 여부}}</p>
+</section>
+
+<!-- ============ 03 상품 포트폴리오와 비즈니스 모델 ============ -->
+<section class="section">
+  <h2><span class="no">03</span>상품 포트폴리오와 비즈니스 모델</h2>
+  <h3>판매 중인 상품 ({{YYYY.MM.DD}} 기준)</h3>
+  <table>
+    <tr><th>상품</th><th style="width:105px">형태</th><th class="num" style="width:95px">판매가</th><th style="width:190px">비고</th></tr>
+    <tr><td>{{상품명}}</td><td>{{형태}}</td><td class="num">{{가격}}</td><td>{{리뷰 수, 일정, 특이사항}}</td></tr>
+  </table>
+  <h3>퍼널 구조</h3>
+  <!-- 무료 → 저가 → 핵심 → 고가 순. 단계 수에 맞게 f1~f6 사용 -->
+  <div class="funnel avoid">
+    <div class="fstep f1"><div><div class="t">{{단계}}</div><div class="d">{{설명}}</div></div><div class="p">{{가격}}</div></div>
+    <div class="fstep f2"><div><div class="t">{{단계}}</div><div class="d">{{설명}}</div></div><div class="p">{{가격}}</div></div>
+    <div class="fstep f3"><div><div class="t">{{단계}}</div><div class="d">{{설명}}</div></div><div class="p">{{가격}}</div></div>
+    <div class="fstep f4"><div><div class="t">{{단계}}</div><div class="d">{{설명}}</div></div><div class="p">{{가격}}</div></div>
+  </div>
+  <p class="small sub">{{퍼널 해석 1~2문장}}</p>
+  <h3>판매 방식의 특징</h3>
+  <ul>
+    <li><b>{{가격 앵커링 / 희소성 / 사회적 증거}}:</b> {{관찰}}</li>
+  </ul>
+</section>
+
+<!-- ============ 04 타깃 고객, 포지셔닝 ============ -->
+<section class="section">
+  <h2><span class="no">04</span>타깃 고객과 포지셔닝</h2>
+  <h3>타깃 고객</h3>
+  <ul><li>{{…}}</li></ul>
+  <h3>핵심 가치 제안</h3>
+  <div class="callout">{{그들이 내세우는 약속과 차별점}}</div>
+  <h3>제품·기술 스택</h3>
+  <table class="avoid">
+    <tr><th style="width:130px">영역</th><th>내용</th></tr>
+    <tr><td>{{…}}</td><td>{{…}}</td></tr>
+  </table>
+  <h3>팀 구성</h3>
+  <table class="avoid">
+    <tr><th style="width:130px">구분</th><th>공개된 이력</th></tr>
+    <tr><td>{{역할}}</td><td>{{이력}}</td></tr>
+  </table>
+</section>
+
+<!-- ============ 05 시장과 경쟁 환경 ============ -->
+<section class="section">
+  <h2><span class="no">05</span>시장과 경쟁 환경</h2>
+  <p>{{시장 흐름 2~3문장}}</p>
+  <h3>유사 상품 가격 비교 ({{YYYY.MM.DD}} 검색 시점 표시가)</h3>
+  <table class="avoid">
+    <tr><th>제공자 · 상품</th><th style="width:150px">형태 · 분량</th><th class="num" style="width:110px">판매가</th></tr>
+    <tr><td><b>{{대상 회사}}</b> · {{상품}}</td><td>{{…}}</td><td class="num"><b>{{가격}}</b></td></tr>
+    <tr><td>{{경쟁사}} · {{상품}}</td><td>{{…}}</td><td class="num">{{가격}}</td></tr>
+  </table>
+  <h3>경쟁 구도 해석</h3>
+  <ul><li><b>{{포인트}}:</b> {{…}}</li></ul>
+</section>
+
+<!-- ============ 06 성과 주장과 신뢰도 점검 ============ -->
+<section class="section">
+  <h2><span class="no">06</span>성과 주장과 신뢰도 점검</h2>
+  <table>
+    <tr><th style="width:220px">주장</th><th style="width:150px">위치</th><th>점검 결과</th></tr>
+    <tr><td>“{{원문 주장}}”</td><td>{{페이지}}</td><td>{{원자료와 대조한 결과. 확인 못 하면 '확인 불가'}}</td></tr>
+  </table>
+  <!-- 근거 이미지 2장 (원본에서 잘라낸 증거). 개인정보·계정 ID가 보이면 쓰지 말 것 -->
+  <div class="figrow compact avoid">
+    <figure><img src="assets/{{evidence1}}.png" alt=""><figcaption>{{설명}}</figcaption></figure>
+    <figure><img src="assets/{{evidence2}}.png" alt=""><figcaption>{{설명}}</figcaption></figure>
+  </div>
+  <h3>채널 간 정보 불일치</h3>
+  <table class="avoid">
+    <tr><th style="width:150px">항목</th><th>{{채널 A}}</th><th>{{채널 B}}</th></tr>
+    <tr><td>{{가격·기간·명칭}}</td><td>{{…}}</td><td>{{…}}</td></tr>
+  </table>
+  <div class="callout warn">
+    <div class="h">규제·평판 리스크</div>
+    {{표시광고법·전자상거래법 관점, 내부 정보 노출 등}}
+  </div>
+</section>
+
+<!-- ============ 07 웹사이트 진단 ============ -->
+<section class="section">
+  <h2><span class="no">07</span>웹사이트 진단 ({{도메인}})</h2>
+  <p>{{플랫폼, 페이지 수, 전반 인상}}</p>
+  <table>
+    <tr><th style="width:62px">심각도</th><th>발견 사항</th><th style="width:170px">영향</th></tr>
+    <tr><td><span class="sev hi">높음</span></td><td>{{…}}</td><td>{{…}}</td></tr>
+    <tr><td><span class="sev mid">중간</span></td><td>{{…}}</td><td>{{…}}</td></tr>
+    <tr><td><span class="sev lo">낮음</span></td><td>{{…}}</td><td>{{…}}</td></tr>
+  </table>
+  <div class="figrow avoid">
+    <figure><img src="assets/{{screenshot1}}.png" alt=""><figcaption>{{설명}}</figcaption></figure>
+    <figure><img src="assets/{{screenshot2}}.png" alt=""><figcaption>{{설명}}</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 08 SWOT과 종합 평가 ============ -->
+<section class="section">
+  <h2><span class="no">08</span>SWOT과 종합 평가</h2>
+  <div class="swot">
+    <div class="s"><h4>강점 (Strengths)</h4><ul><li>{{…}}</li></ul></div>
+    <div class="w"><h4>약점 (Weaknesses)</h4><ul><li>{{…}}</li></ul></div>
+    <div class="o"><h4>기회 (Opportunities)</h4><ul><li>{{…}}</li></ul></div>
+    <div class="th"><h4>위협 (Threats)</h4><ul><li>{{…}}</li></ul></div>
+  </div>
+  <h3>항목별 평가 <span class="muted small">(5점 만점, 공개 정보 기반 분석자 판단)</span></h3>
+  <table class="avoid">
+    <tr><th style="width:150px">항목</th><th style="width:120px">점수</th><th>근거</th></tr>
+    <!-- 막대 폭 = 점수 × 20% -->
+    <tr><td>{{항목}}</td><td><span class="bar"><i style="width:{{점수×20}}%"></i></span>{{점수}}</td><td>{{근거}}</td></tr>
+  </table>
+</section>
+
+<!-- ============ 09 니즈 기반 기회 (세일즈 모드) ============ -->
+<section class="section">
+  <h2><span class="no">09</span>{{니즈}} 개선 기회: 어떤 업무부터?</h2>
+  <p>{{운영 구조 추정과, 관찰된 문제가 어떤 업무 부담의 증상인지}} <span class="muted">내부 업무 구조는 외부에서 추정한 것입니다.</span></p>
+  <h3>운영 흐름과 부담 지점</h3>
+  <div class="flow avoid">
+    <div class="fl"><b>① {{단계}}</b><span>{{업무}}</span></div>
+    <div class="fl"><b>② {{단계}}</b><span>{{업무}}</span></div>
+    <div class="fl hot"><b>③ {{가장 부담 큰 단계}}</b><span>{{업무}}</span></div>
+    <div class="fl"><b>④ {{단계}}</b><span>{{업무}}</span></div>
+    <div class="fl"><b>⑤ {{단계}}</b><span>{{업무}}</span></div>
+  </div>
+  <h3>업무별 개선 기회</h3>
+  <table class="prod">
+    <tr><th style="width:22px">#</th><th style="width:105px">업무</th><th>지금 보이는 신호 (근거)</th><th>개선 방향</th><th style="width:52px">우선순위</th></tr>
+    <tr><td>1</td><td><b>{{업무}}</b></td><td>{{관찰 근거}}</td><td>{{우리가 할 수 있는 것}}</td><td><span class="sev hi">최우선</span></td></tr>
+  </table>
+  <div class="matrix avoid">
+    <div class="ax-y">영향도 ↑</div>
+    <div class="q q1"><div class="qh">바로 할 일 <span>(영향 큼 · 구현 쉬움)</span></div>{{#번호들}}</div>
+    <div class="q q2"><div class="qh">핵심 투자 <span>(영향 큼 · 구현 어려움)</span></div>{{…}}</div>
+    <div class="q q3"><div class="qh">틈틈이 <span>(영향 작음 · 구현 쉬움)</span></div>{{…}}</div>
+    <div class="q q4"><div class="qh">다음 단계 <span>(영향 작음 · 구현 어려움)</span></div>{{…}}</div>
+    <div class="ax-x">구현 난이도 →</div>
+  </div>
+</section>
+
+<!-- ============ 10 세일즈 포인트와 설득 전략 (세일즈 모드) ============ -->
+<section class="section">
+  <h2><span class="no">10</span>세일즈 포인트와 설득 전략 (상세)</h2>
+  <p class="sub small">전제: 우리는 {{우리 회사·제공 서비스}}이고, 상대의 니즈는 ‘{{니즈}}’입니다. 금액 효과는 가정치이니 통화에서 실제 숫자로 바꿔 계산하세요.</p>
+  <h3>상대를 이해하는 관점</h3>
+  <table class="avoid">
+    <tr><th style="width:110px">구분</th><th>내용</th></tr>
+    <tr><td><b>우리의 포지션</b></td><td>{{…}}</td></tr>
+    <tr><td><b>구매 동기</b></td><td>{{…}}</td></tr>
+    <tr><td><b>구매 장벽</b></td><td>{{…}}</td></tr>
+    <tr><td><b>의사결정</b></td><td>{{…}}</td></tr>
+  </table>
+  <h3>세일즈 포인트 상세</h3>
+  <table class="prod">
+    <tr><th style="width:120px">포인트</th><th>그들의 문제 (근거)</th><th>우리가 제공하는 것</th><th style="width:150px">그들이 얻는 것</th></tr>
+    <tr><td><b>SP1</b> {{…}}</td><td>{{…}}</td><td>{{…}}</td><td>{{…}}</td></tr>
+  </table>
+  <h3>ROI 계산 틀 (통화에서 빈칸 채우기)</h3>
+  <table class="avoid">
+    <tr><th style="width:150px">항목</th><th>계산식</th><th class="num" style="width:150px">예시 (가정)</th></tr>
+    <tr><td>{{…}}</td><td>{{공개 가격 × 변수}}</td><td class="num">{{…}}</td></tr>
+  </table>
+  <h3>단계별 제안안</h3>
+  <div class="phases avoid">
+    <div class="ph"><div class="pn">0단계 · {{시점}}</div><b>{{무료 진단 등}}</b><span>{{…}}</span></div>
+    <div class="ph"><div class="pn">1단계 · {{기간}}</div><b>{{퀵윈}}</b><span>{{…}}</span></div>
+    <div class="ph hot"><div class="pn">2단계 · {{기간}}</div><b>{{파일럿}}</b><span>{{…}}</span></div>
+    <div class="ph"><div class="pn">3단계 · 이후</div><b>{{확장}}</b><span>{{…}}</span></div>
+  </div>
+  <div class="avoid">
+  <h3>예상 반론과 대응</h3>
+  <table>
+    <tr><th style="width:190px">반론</th><th>대응</th></tr>
+    <tr><td>“{{반론}}”</td><td>{{대응}}</td></tr>
+  </table>
+  </div>
+  <h3>통화 시 해야 할 것과 하지 말 것</h3>
+  <div class="dodont avoid">
+    <div class="do"><b>할 것</b><ul><li>{{…}}</li></ul></div>
+    <div class="dont"><b>하지 말 것</b><ul><li>{{…}}</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 11 시사점과 제언 ============ -->
+<section class="section">
+  <h2><span class="no">11</span>시사점과 제언</h2>
+  <h3>A. 미팅·제휴 전에 확인할 것</h3>
+  <ol><li><b>{{…}}:</b> {{…}}</li></ol>
+  <h3>B. 회사 입장에서의 개선 과제 (우선순위순)</h3>
+  <table class="avoid">
+    <tr><th style="width:80px">시급도</th><th>과제</th><th style="width:190px">기대 효과</th></tr>
+    <tr><td><span class="sev hi">즉시</span></td><td>{{…}}</td><td>{{…}}</td></tr>
+  </table>
+</section>
+
+<!-- ============ 12 조사 방법과 출처 ============ -->
+<section class="section">
+  <h2><span class="no">12</span>조사 방법과 출처</h2>
+  <h3>조사 방법</h3>
+  <ul><li>{{날짜 기준, 수집 범위, 판독한 이미지 수, 외부 조회}}</li></ul>
+  <h3>한계</h3>
+  <ul><li>{{접근 못 한 자료, 검증 안 된 자기 보고 수치}}</li></ul>
+  <h3>출처</h3>
+  <ul class="src"><li>{{이름}}: {{URL}}</li></ul>
+</section>
+
+</body>
+</html>
