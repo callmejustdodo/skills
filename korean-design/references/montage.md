@@ -3,8 +3,9 @@
 Values read from `@montage-ui/*` v4.4.0 and `github.com/wanteddev/montage-web` (2026-12). Docs: <https://montage.wanted.co.kr>.
 Licence: MIT. Do not use Wanted logos or imply the output is Wanted's.
 
-Use this as the base for web products, B2B, career/recruiting, dashboards and anything that needs a full
-desktop type scale. It is the most complete of the three for wide screens.
+Use this as the base for web products, career/recruiting, content and marketing sites, and anything that
+needs a full desktop type scale. For dense tools (admin consoles, inboxes, dashboards) use
+[bezier.md](bezier.md) instead.
 
 ## Typography
 

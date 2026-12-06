@@ -9,7 +9,7 @@ large type.
 
 ## Licence: reference only
 
-Unlike SEED and Montage, TDS is not open. Toss permits TDS, its Figma kit, graphics and icons only inside
+Unlike SEED, Montage and Bezier, TDS is not open. Toss permits TDS, its Figma kit, graphics and icons only inside
 Apps in Toss apps, and prohibits copying or modifying them elsewhere.
 
 - Do not install `@toss/tds-*` or copy TDS component code into a project that is not an Apps in Toss app.
@@ -42,10 +42,12 @@ checked. Weights in use: 400, 500, 600, 700.
 | sub12 | 12/18 | |
 | sub13 | 11/16.5 | Text that is never read |
 
-Body is 17px, a step larger than the other two systems. Line height is 1.5 from 17px down and about
+Body is 17px, a step larger than the other systems. Line height is 1.5 from 17px down and about
 1.33–1.45 for titles. The scale follows the OS larger-text setting, so size in rem.
 
-**Marketing scale** (toss.im: desktop size, line-height, weight → size at 768px and below)
+**Marketing scale** (from toss.im's shipped CSS: desktop size, line-height, weight → size at 768px and
+below). The stylesheet also serves older pages, so where this table and the rendered measurements under
+"Marketing pages" disagree, the measurements win.
 
 | Desktop | Line-height | Weight | Mobile |
 |---|---|---|---|
@@ -61,7 +63,7 @@ Body is 17px, a step larger than the other two systems. Line height is 1.5 from 
 | 18 | 1.6 | 400–600 | 16 |
 | 16 | 1.6 | 400–600 | 14 |
 
-Letter-spacing is -0.02em at every size (-0.01em at 14px). On toss.tech, article headings are `#191f28`
+In this stylesheet letter-spacing is -0.02em at every size (-0.01em at 14px). On toss.tech, article headings are `#191f28`
 and sub-headings `#333d4b`.
 
 ## Color
@@ -144,13 +146,66 @@ From the Apps in Toss design guides and Toss's article on error messages:
 Toss's flows also follow the practice the company is known for, one question or task per screen with a
 single bottom CTA; SKILL.md section 3 describes it.
 
-## Marketing pages (toss.im)
+## Marketing pages
 
-- Fixed top nav 64px high whose background and backdrop blur fade in over 0.3–0.4s on scroll.
-- Very wide container (max 1920px) with 160px side padding on desktop, 48px on narrower screens. Article
-  and career pages use 1024–1064px containers.
-- Headlines use the 48–80px bold steps of the marketing scale above. The page composition and scroll
-  motion are rendered client-side and were not measured; look at the live page before imitating them.
+Measured in a rendered browser at 1440×900 and 390×844 (2026-12) on toss.im (home), toss.im/service/tosspay
+and toss.im/tossface. Toss has two generations of page live: the newer home and product pages, and older
+pages such as Tossface. Imitate the newer ones.
+
+**Product page (Toss Pay), the pattern to reuse**
+
+| | Desktop | Mobile |
+|---|---|---|
+| Hero | No full-screen hero and no CTA. Left-aligned eyebrow 24/33.6 bold `#727780`, `h1` 56/71.68 bold `#1C1F25` at -0.01em, sub-copy 18/28.8 `#4E535C` in a right column, then an image card 1224×560 with 52px radius. | `h1` 32/41.6, eyebrow 20/28, 20px side margins. |
+| Sections | 6 sections, padding 120px top and bottom (first 200/120). Content 1224px wide with 108px margins. | Padding 80/80, 20px margins. |
+| Type | `h2` 40/56, `h3` 32/44.8, `h4` 24/33.6, `h5` 20/28, body 18/28.8 `#4E535C`; tracking -0.01em. | |
+| Layout | A left label column, the text, and an image card on the right. Almost all white, one `#F2F4F7` card. Media radii 52px and 24px. | Not measured. |
+| Reveal | Headings appear per character: opacity 0→1, translateY 20px→0, blur 2px→0, 500ms `cubic-bezier(0.22, 1, 0.36, 1)`, 20ms per character, fired when the heading is about 85% down the viewport. | Not measured. |
+
+**Home**
+
+- Hero is an autoplaying muted video in a rounded card (40px radius, inset 16px from the sides and 64px
+  from the top, about 90% of the viewport height) on a white page. The headline is 80/96 bold white (40/51.2
+  on mobile), set at the bottom of the card. There is no sub-copy and no CTA.
+- Desktop is scroll-scrubbed storytelling: the hero card grows to full-bleed as you scroll, then eleven
+  chapters play in sticky full-height stages with canvas frame sequences. Mobile is a plain stacked flow with
+  ordinary triggered reveals. This is a large production; do not attempt it unless the user asks for it.
+- Section type: `h2` 48/61.44 bold `#1C1F25` (36/46.08 on mobile), sub-heads 32/44.8, card titles 20/29.6
+  bold, body 16/25.6 `#727780`. Tracking -0.02em throughout.
+- Backgrounds run white → `#F5F5F5` → black → white → black, one mood per chapter.
+- Reveals: headline words rise about 24px with opacity over 1000ms `cubic-bezier(0.37, 0.31, 0, 1)`, 100ms
+  apart; paragraphs rise 40px over 700ms; cards rise with opacity over 800ms, 200ms apart.
+
+**Tossface (older generation)**: full-bleed video hero with a dark gradient, centred 72/93.6 extra-bold white
+headline, 20/32 sub-copy, and a blue `#3182F6` pill CTA (74px high, 28px bold). Sections alternate
+`#F2F4F6` and white with 100–196px padding inside a 1136px container; blocks rise 60px over 1s.
+
+**Navigation and footer**
+
+- Nav is 64px (56px on mobile): logo, five 16px medium links in `#333840`, and one small CTA ("앱 다운로드",
+  36px high, 12px radius, a 5% dark tint, not a solid colour). It is transparent at the top, slides away on
+  scroll down, and returns on scroll up with `rgba(255,255,255,0.75)` and a 20px backdrop blur over 0.4s. On
+  mobile it stays fixed with the same blur.
+- Hovering a nav link dims its siblings to 50% over 0.2s.
+- Footer: a bold 28/39.2 tagline on the left and four link columns on the right (14px medium heads, 16px
+  semibold links), 32px side padding.
+
+**Copy**
+
+- Headlines are noun phrases or open endings, two lines, no full stop: "몇 번만 누르면 / 끝나는 송금",
+  "자산을 관리하는 일은 / 한껏 단순하게". 해요체 is for sub-heads and body.
+- `word-break: keep-all` on every heading. The two-line break is deliberate, written as a newline with
+  `white-space: pre-line` (occasionally `<br>`), which is the one place manual breaks are used.
+
+**What carries across the newer pages**
+
+- Bold headings with -0.01 to -0.02em tracking in cool near-black (`#1C1F25`), body in `#4E535C` or
+  `#727780`. These marketing greys differ slightly from the TDS greys above; pick one set per project.
+- Very large media radii (40–52px) and pill or 12px buttons.
+- Almost no CTA in the hero on the home and product pages (Tossface has one). The page sells with video, photography, phone mockups and 3D renders, not
+  with a button.
+- Reduced motion: the home page's scrub and autoplay video kept running with `prefers-reduced-motion`
+  emulated. Do not copy that; gate motion on the media query.
 
 ## Voice
 

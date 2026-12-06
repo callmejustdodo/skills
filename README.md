@@ -34,7 +34,7 @@ npx skills add callmejustdodo/skills --skill korean-design
 | [`card-news-publish`](./card-news-publish) | Sends a Figma card-news deck to Slack for approval and publishes it as an Instagram + Threads carousel on [발행]. |
 | [`korean-tax-invoice`](./korean-tax-invoice) | Issues Korean e-tax invoices (세금계산서) via Bolta, with guards against duplicate and wrong issuance. Vendored from [sdkfile/korean-tax-invoice](https://github.com/sdkfile/korean-tax-invoice). |
 | [`ntfy-done-hook`](./ntfy-done-hook) | Pushes an [ntfy](https://ntfy.sh) notification to your phone when Claude Code finishes or needs your answer, with a summary of the last work, the session, and the device. |
-| [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED and 원티드 Montage, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
+| [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 
 ## Prerequisites
 
@@ -210,17 +210,17 @@ Topics on ntfy.sh are public, and summaries and session names come from your con
 ### korean-design
 
 Trigger by saying things like:
-- "토스 스타일로 만들어줘", "당근 느낌으로", "한국 서비스처럼 디자인해줘"
+- "토스 스타일로 만들어줘", "당근 느낌으로", "채널톡 같은 어드민으로", "한국 서비스처럼 디자인해줘"
 - "한글 타이포 잡아줘", "줄바꿈이 이상해", "문구 해요체로 다듬어줘"
 - "make this look like a Korean app"
 
 The skill:
-1. Picks one base system for the product (Toss for fintech and flows, 당근 SEED for mobile consumer apps, 원티드 Montage for web and B2B) and takes its type scale, colours, spacing and component sizes from `references/`
+1. Picks one base system for the product (Toss for fintech and flows, 당근 SEED for mobile consumer apps, 원티드 Montage for web products, 채널톡 Bezier for dense B2B and admin tools) and takes its type scale, colours, spacing and component sizes from `references/`
 2. Sets Hangul typography: a Pretendard stack, `word-break: keep-all`, line height and tracking tuned for Hangul, no italics or justified text
-3. Lays out with the patterns the three systems share (one task per screen, one bottom CTA, bottom sheets, list rows, one accent colour) and writes the copy in 해요체
+3. Lays out with the patterns the systems share (one task per screen, one bottom CTA, bottom sheets, list rows, one accent colour; a sidebar shell with small, even controls for desktop tools) and writes the copy in 해요체
 4. Formats money, dates, phone numbers and addresses the Korean way, then runs the checker and fixes what it finds
 
-SEED (Apache-2.0) and Montage (MIT) are open source. TDS is licensed for Apps in Toss only, so the skill uses its published measurements as reference and never installs TDS packages or loads Toss Product Sans.
+SEED and Bezier (Apache-2.0) and Montage (MIT) are open source. TDS is licensed for Apps in Toss only, so the skill uses its published measurements as reference and never installs TDS packages or loads Toss Product Sans.
 
 The checker runs on its own too: `node korean-design/scripts/check-korean-ui.mjs <file-or-dir>`. Tests: `node --test korean-design/tests/check-korean-ui.test.mjs`.
 
