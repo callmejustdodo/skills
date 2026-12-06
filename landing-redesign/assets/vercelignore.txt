@@ -1,0 +1,13 @@
+.redesign
+.taste-skill
+.tastemaker
+.21st
+.claude
+.omc
+.impeccable
+assets/generated
+index-build*.html
+PRODUCT.md
+DESIGN.md
+README.md
+apps-script.gs

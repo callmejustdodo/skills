@@ -20,6 +20,7 @@ npx skills add callmejustdodo/skills --skill product-planning
 npx skills add callmejustdodo/skills --skill card-news-publish
 npx skills add callmejustdodo/skills --skill korean-tax-invoice
 npx skills add callmejustdodo/skills --skill ntfy-done-hook
+npx skills add callmejustdodo/skills --skill landing-redesign
 npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill tosspayments-review-prep
 ```
@@ -35,6 +36,7 @@ npx skills add callmejustdodo/skills --skill tosspayments-review-prep
 | [`card-news-publish`](./card-news-publish) | Sends a Figma card-news deck to Slack for approval and publishes it as an Instagram + Threads carousel on [발행]. |
 | [`korean-tax-invoice`](./korean-tax-invoice) | Issues Korean e-tax invoices (세금계산서) via Bolta, with guards against duplicate and wrong issuance. Vendored from [sdkfile/korean-tax-invoice](https://github.com/sdkfile/korean-tax-invoice). |
 | [`ntfy-done-hook`](./ntfy-done-hook) | Pushes an [ntfy](https://ntfy.sh) notification to your phone when Claude Code finishes or needs your answer, with a summary of the last work, the session, and the device. |
+| [`landing-redesign`](./landing-redesign) | Finds real reference sites (A1 Gallery, 21st), renders them into three named design directions with one comparison board each, rebuilds the chosen one as a single HTML page, inspects it at 1440/768/390, and deploys it to Vercel with a live check. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`tosspayments-review-prep`](./tosspayments-review-prep) | Prepares a business for Toss Payments (토스페이먼츠) contract and card-company review: reads the contract email, audits the site against the review requirements, builds the 결제경로 PPT from screen captures, and saves the reply as a Gmail draft (never sends). |
 
@@ -50,6 +52,10 @@ npx skills add callmejustdodo/skills --skill tosspayments-review-prep
 | [`uv`](https://docs.astral.sh/uv/) | card-news-publish, tosspayments-review-prep | `brew install uv` |
 | Slack app (Socket Mode), Meta Instagram/Threads tokens, Supabase project | card-news-publish | See [`card-news-publish/SKILL.md`](./card-news-publish/SKILL.md); keys go in `card-news-publish/.env` |
 | Node.js 18+ + one-time build | korean-tax-invoice | `cd korean-tax-invoice && npm install && npm run build` |
+| A1 Gallery plugin, Image Deep Research plugin | landing-redesign | `claude plugin install` from the Anthropic plugin directory |
+| [`21st`](https://21st.dev) CLI | landing-redesign | `npm i -g @21st-dev/cli && 21st login` |
+| `design-taste-frontend` and `tastemaker` skills | landing-redesign | `npx skills add` (inspector and contrast/motion checks) |
+| Vercel CLI, Chrome, `pip install pillow` | landing-redesign | `npm i -g vercel && vercel login` |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 | Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
@@ -208,6 +214,20 @@ Claude Code 답변 필요
 The installer copies the hook script to `~/.claude/hooks/ntfy-done-hook.sh` and adds a `Stop` and a `Notification` hook to `~/.claude/settings.json`. It keeps every existing setting and hook, and backs up the settings file first. Re-running it replaces its own hooks instead of adding more. It finishes by sending a real test notification.
 
 Topics on ntfy.sh are public, and summaries and session names come from your conversations. Choose a topic name that is hard to guess, or turn those parts off.
+
+### landing-redesign
+
+Trigger by saying things like:
+- "디자인 새로 하자", "괜찮아 보이는 후보 찾아줘", "레퍼런스 찾아서 방향 몇 개 보여줘"
+- "랜딩페이지 리디자인", "배포까지 해줘", "문구 바꿔줘" (then redeploys)
+
+The skill:
+1. Reads the existing page, then gathers real reference sites from A1 Gallery and sections from 21st
+2. Renders them into measured contact sheets and groups them into three named directions, one comparison board each
+3. After you pick, rebuilds the page as a single static HTML file and inspects it at 1440, 768 and 390px, fixing what it finds
+4. Deploys to Vercel when asked and verifies the live URL; later copy edits are a quick edit and redeploy
+
+Setup, including the plugins and CLIs it uses, is in [`landing-redesign/SETUP.md`](./landing-redesign/SETUP.md). Tests: `uv run --with pillow python -m unittest discover -s landing-redesign/tests`.
 
 ### korean-design
 
