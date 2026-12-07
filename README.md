@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a Toss Payments review prep that audits your site and drafts the contract reply, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a Toss Payments review prep that audits your site and drafts the contract reply, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -24,6 +24,7 @@ npx skills add callmejustdodo/skills --skill landing-redesign
 npx skills add callmejustdodo/skills --skill company-sales-brief
 npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill tosspayments-review-prep
+npx skills add callmejustdodo/skills --skill design-patterns
 ```
 
 ## Skills
@@ -41,6 +42,7 @@ npx skills add callmejustdodo/skills --skill tosspayments-review-prep
 | [`company-sales-brief`](./company-sales-brief) | Researches the company on the other side of a call from its website and public sources and writes a Korean A4 PDF report whose first page is a one-page sales call brief (bottlenecks, sales points, persuasion strategy, objections, call flow). Can post it to Slack through a named bot. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`tosspayments-review-prep`](./tosspayments-review-prep) | Prepares a business for Toss Payments (토스페이먼츠) contract and card-company review: reads the contract email, audits the site against the review requirements, builds the 결제경로 PPT from screen captures, and saves the reply as a Gmail draft (never sends). |
+| [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
 
 ## Prerequisites
 
@@ -276,6 +278,22 @@ The skill:
 5. Saves the reply in the same thread as a Gmail draft with the PPTX attached
 
 It never sends the reply, never completes a payment, and leaves the test account for you to type in. No API key is needed. The requirements it checks are listed, with their sources and dates, in [requirements.md](./tosspayments-review-prep/references/requirements.md).
+
+### design-patterns
+
+Trigger by saying things like:
+- "이거 무슨 패턴 써야 돼?", "과설계인지 봐줘", "SOLID 위반 찾아줘"
+- "에이전트 팀 구성해줘", "서브에이전트 역할 나눠줘"
+- "which pattern fits here", "is this over-engineered"
+
+The skill:
+1. Reads the code or the agent definitions and counts the variants that exist today
+2. Answers three questions (the expected change, the evidence for it, the smallest design that absorbs it); with no evidence the answer is to keep the simple code
+3. Names the pattern and which existing classes or agents play which part, then writes an instruction that also lists what must not be added, or reviews a diff for an interface with one implementation, a factory that always builds the same object, a hidden global and similar red flags
+4. Applies the same rules to agents: one reason to change per agent, only the tools a role needs, a written input and output contract, and a second agent only for parallel work, isolation, context protection or different permissions
+5. Records the decision as a short ADR with a "Not now" section
+
+It has no scripts and nothing to install.
 
 ## Config (`.env`)
 
