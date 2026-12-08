@@ -130,7 +130,7 @@ Some merchants do not start from the contract email. They are invited to a Toss 
 | H4 | Website: the five footer items, matching the 사업자등록증 | 상호명, 대표자명, 사업자등록번호, 사업장 주소, 유선번호 (C10, C11) |
 | H5 | Website: payment window on a test key, and a test account ID/PW | No `test`, `dev` or `staging` in the payment-path URLs (C17). Do not change the site until card-company review ends; if a change is needed, tell Toss Payments first (E4) |
 | H6 | Website: terms of service | Refund rules and the service or delivery period, among others (C6 to C9) |
-| H7 | Expected sales, and the settlement limit (정산 한도) | The limit is set from the expected sales and is secured by a guarantee insurance (보증보험). With no answer it is set to 1천만 원 |
+| H7 | Expected sales, and the settlement limit (정산 한도) | The limit is set from the expected sales; collateral, usually a guarantee insurance (보증보험), may be required for it. With no answer it is set to 1천만 원. See the settlement notes below |
 | H8 | 객단가: average and highest | A4 asks only for the highest |
 | H9 | Payment methods wanted | 국내카드/간편결제, 해외카드/간편결제, 계좌이체 |
 | H10 | Payment services wanted | 단건 결제, 빌링, 링크페이, 결제위젯, 키인, 브랜드페이, 오프라인 |
@@ -146,4 +146,18 @@ Some merchants do not start from the contract email. They are invited to a Toss 
 
 The contract email in section A may still arrive at step 4; answer it the same way.
 
-**Source for this section**: the text of a "토스페이먼츠 PG 구축" notice the user pasted on 2026-12-09. Its date and the program it belongs to were not given, and it was not checked against a Toss Payments page. The user's own notice wins over this section.
+**Settlement limit, collateral and insurance** (from the notice's own Q&A)
+
+| ID | Fact |
+|----|------|
+| H12 | **정산 한도** is the most the merchant can be paid out in one month from what buyers paid |
+| H13 | A new merchant whose service or product is provided within 1 week of payment can get up to 1,000만 원 with no collateral. A higher limit may need collateral, depending on the business structure and the transactions |
+| H14 | **정산 담보** covers refunds and settlement risk when goods are not delivered, the service is not provided, or the merchant closes. It is not set by sales alone: the time from payment to provision, how easily the product turns into cash (상품권, 포인트, 교환권), the business model (pre-payment, reservation, subscription, long-term pass), and the expected sales and payment pattern all count |
+| H15 | Usual collateral by provision period: within 1 month, 25% of the limit; within 3 months, 50%; within 6 months, 100%; within 1 year, 200%. It may be set differently for a business model |
+| H16 | **정산 보험** is a guarantee insurance policy handed in instead of depositing the collateral in cash. The premium is about 0.6% of the collateral amount and goes to the insurer, not to Toss Payments; it changes with the guaranteed amount, the insurance period, the insurer's rate and its review |
+
+Use H15 and H16 to give the user a rough figure before they choose a limit, and say it is an estimate. Example: a 1,000만 원 limit with a service period within 3 months means about 500만 원 of collateral and a premium of about 3만 원. The notice does not say what period that premium covers. The provision period here is the same one section B limits, so a long service period raises the collateral as well as the risk of rejection.
+
+Integration documents: [토스페이먼츠 개발자센터](https://docs.tosspayments.com/guides/v2/get-started).
+
+**Source for this section**: the text of a "토스페이먼츠 PG 구축" notice, with its Q&A on settlement, that the user pasted on 2026-12-09. Its date and the program it belongs to were not given, and it was not checked against a Toss Payments page. The user's own notice wins over this section.

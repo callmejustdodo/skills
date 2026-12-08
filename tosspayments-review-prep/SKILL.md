@@ -2,7 +2,7 @@
 name: tosspayments-review-prep
 description: "Prepare a business for Toss Payments (토스페이먼츠) PG contract and card-company review: read the contract-guidance email, audit the website against the review requirements (products, prices, refund policy, service period, footer business information, payment window), interview the user for the answers the contract team asks for, build the 결제경로 PPT from screen captures, and save the reply as a Gmail draft (never sends). Use when the user got the 토스페이먼츠 신규 계약 안내 email or asks: 토스페이먼츠 심사 준비해줘, PG 심사 준비, 카드사 심사 준비, 결제경로 파일 만들어줘, 토스페이먼츠 계약 메일 회신 써줘, 전자결제 입점 심사, 'prepare for Toss Payments review'. Not for integrating the payment widget in code or for other PG companies."
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   openclaw:
     category: "productivity"
     requires:
@@ -73,7 +73,7 @@ Ask only for what steps 1 and 2 did not answer, a few questions at a time:
 - App or not, and the store or APK link (A7).
 - Direct integration, or a hosting company and which one (A8). If the user integrates through a hosting company, tell them this email is for direct integration and the hosting company has its own application route, and answer "N" with the company's name in the reply so the contract team can redirect them.
 - Sole proprietor or corporation, to list the documents in section D.
-- On the Slack onboarding route, also: 업종, expected sales and the settlement limit, average 객단가, and the payment methods and services wanted (H2, H7 to H10). Say that the settlement limit defaults to 1천만 원 when no figure is given, so the user decides it instead of getting the default by silence.
+- On the Slack onboarding route, also: 업종, expected sales and the settlement limit, average 객단가, and the payment methods and services wanted (H2, H7 to H10). Say that the settlement limit defaults to 1천만 원 when no figure is given, so the user decides it instead of getting the default by silence. Before they choose, explain what the limit, the collateral and the insurance are and give a rough collateral and premium figure from H12 to H16, marked as an estimate.
 - Whether a 통신판매업 신고 has been filed. It is not needed to apply; when the user asks or has no number, explain section G: the PG contract usually comes first, and who is exempt.
 
 ### 4. Give the gap report
