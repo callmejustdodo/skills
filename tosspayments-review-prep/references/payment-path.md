@@ -29,7 +29,7 @@ A step may use several slides. `purchase` usually takes three or more.
 
 ## Rules for every capture
 
-1. **The address bar shows the domain.** Hide the bookmark bar. A page-only screenshot (browser devtools, a headless browser, most automation tools) has no address bar and will be rejected.
+1. **The address bar shows the domain.** Hide the bookmark bar. A page-only screenshot (browser devtools, a headless browser, most automation tools) has no address bar and will be rejected. The addresses themselves must not contain `test`, `dev` or `staging`; some card companies reject those, so capture on the production domain.
 2. **The PC clock is in the frame.** Card companies use the clock to check the order of the captures and that nothing was edited. Capture the whole screen, and capture the steps in order in one sitting.
 3. The product's name, image, description and price, then the order page and the payment window, are all visible across the slides.
 4. Use the test account that goes on the cover, and capture the login step with it.

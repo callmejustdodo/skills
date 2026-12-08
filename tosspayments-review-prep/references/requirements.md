@@ -2,7 +2,7 @@
 
 What the contract team and the card companies check, as a list you can audit a site against. Each item has an ID; cite it in the gap report.
 
-**Sources and dates.** A contract-guidance email from `contract@tosspayments.com` (received 2026-10-09), the public [계약과정 FAQ](https://www.notion.so/tosspublic/FAQ-78932357c9c34620bb8e1f311b2b14cc) (read 2026-12-07), and the attached 결제경로 guide (dated 2024-07-01). Section G (통신판매업 신고) comes from other sources, named there. Toss Payments changes these. **The user's own email and its attachment win over this file**: when they differ, follow the email and tell the user what differed.
+**Sources and dates.** A contract-guidance email from `contract@tosspayments.com` (received 2026-10-09), the public [계약과정 FAQ](https://www.notion.so/tosspublic/FAQ-78932357c9c34620bb8e1f311b2b14cc) (read 2026-12-07), and the attached 결제경로 guide (dated 2024-07-01). Section G (통신판매업 신고) and section H (the Slack onboarding notice) come from other sources, named there. Toss Payments changes these. **The user's own email and its attachment win over this file**: when they differ, follow the email and tell the user what differed.
 
 ## A. Answers the contract team asks for (reply to the email)
 
@@ -65,6 +65,7 @@ Service period (서비스 제공기간) is the longest time from the buyer's pay
 | C14 | A test payment window is enough for review |
 | C15 | The credit-card option is visible in the payment window |
 | C16 | A guest can reach the product and the payment window, or a test account is supplied (A5) |
+| C17 | No URL on the payment path contains `test`, `dev` or `staging`. Some card companies reject those (source: section H). A test payment window (test key) is fine; the page address is what counts |
 
 ## D. Documents
 
@@ -78,6 +79,8 @@ Service period (서비스 제공기간) is the longest time from the buyer's pay
 - 법인등기부등본: issued within 3 months, 제출용, every page including the back. A branch submits the corporation's.
 - 주주명부: issued within 3 months; lists each actual owner's name, date of birth, sex, nationality and share (%); stamped with the corporate seal that matches the 인감증명서.
 - 인감증명서: issued within 3 months.
+- The Slack onboarding notice (section H) is stricter: every document, the 사업자등록증 included, is a 제출용 copy issued within 3 months. Follow it when the user is on that route.
+- 대리인 위임장 is not needed when the representative (대표) applies.
 
 Documents are uploaded through the link in the edit-permission email from the contract team, not attached to the reply. Never ask the user to paste these documents or resident registration numbers into the chat.
 
@@ -87,7 +90,7 @@ Documents are uploaded through the link in the edit-permission email from the co
 |----|------|
 | E1 | No reply for more than 1 month while the contract is incomplete cancels the application; it must be filed again |
 | E2 | Contract-team replies take about 3 to 5 business days |
-| E3 | Card-company review takes about 10 to 14 days |
+| E3 | Card-company review takes about 10 to 14 days (FAQ). The Slack onboarding notice in section H says 7 to 10 business days; give the user the range from their own source |
 | E4 | During card-company review, do not change: footer business information and phone number, product categories, guest payment methods, or sale status (for example sold out). A change is rejected by each card company |
 | E5 | A product going sold out, or the credit-card payment window disappearing, during review is also rejected. Keep the site as submitted |
 | E6 | Progress: 상점관리자 (https://app.tosspayments.com) → 이용정보 → 결제·부가서비스 |
@@ -112,3 +115,35 @@ Users often ask whether they must file this before applying. They do not.
 | G6 | After reporting, the 통신판매업신고번호 goes on the sales pages (C12). Adding it to the footer changes an item that must stay fixed during card-company review (E4), so add it before the review starts or after it ends, or ask the contract team first. The report is free; a 등록면허세 is charged afterwards |
 
 **Sources for this section** (read 2026-12-07): the FAQ for G1; Toss Payments' blog posts on [통신판매업신고](https://www.tosspayments.com/blog/articles/sales-registration) and the [구매안전서비스 이용확인증](https://www.tosspayments.com/blog/articles/semo-4) for G2 and G6; for G3 to G5, an FTC decision quoting the notice and secondary guides, not the notice's full text. The latest revision found is 공정거래위원회고시 제2022-4호 (in force 2022-04-05). This is not legal advice: before the user decides not to report, have them check the [notice on 국가법령정보센터](https://www.law.go.kr/admRulLsInfoP.do?admRulSeq=2100000191541) or ask the 시·군·구 office.
+
+## H. Slack onboarding route (PG 구축 notice)
+
+Some merchants do not start from the contract email. They are invited to a Toss Payments Slack channel (for example through a program or a sales contact) and get a "토스페이먼츠 PG 구축" notice that asks for the information below before the application link is sent. One representative per team applies; duplicate applications are to be avoided, and a team that does not meet the conditions cannot apply.
+
+**What to hand over**
+
+| ID | Item | Notes |
+|----|------|-------|
+| H1 | 사업자등록번호, and the contact person's name, phone number and email | |
+| H2 | 업종 | |
+| H3 | Description of the business model | What the buyer gets by paying (same content as A3) |
+| H4 | Website: the five footer items, matching the 사업자등록증 | 상호명, 대표자명, 사업자등록번호, 사업장 주소, 유선번호 (C10, C11) |
+| H5 | Website: payment window on a test key, and a test account ID/PW | No `test`, `dev` or `staging` in the payment-path URLs (C17). Do not change the site until card-company review ends; if a change is needed, tell Toss Payments first (E4) |
+| H6 | Website: terms of service | Refund rules and the service or delivery period, among others (C6 to C9) |
+| H7 | Expected sales, and the settlement limit (정산 한도) | The limit is set from the expected sales and is secured by a guarantee insurance (보증보험). With no answer it is set to 1천만 원 |
+| H8 | 객단가: average and highest | A4 asks only for the highest |
+| H9 | Payment methods wanted | 국내카드/간편결제, 해외카드/간편결제, 계좌이체 |
+| H10 | Payment services wanted | 단건 결제, 빌링, 링크페이, 결제위젯, 키인, 브랜드페이, 오프라인 |
+| H11 | Documents for the electronic application link | Section D, with every document a 제출용 copy issued within 3 months |
+
+**Review steps on this route**
+
+1. Toss Payments checks the information above.
+2. Website check: footer, payment window, refund rules, business model.
+3. Risk review: credit information, business model, settlement limit, 객단가, website.
+4. Operations review: the electronic application link arrives by email; documents, website and business information are checked.
+5. Card-company review, 7 to 10 business days.
+
+The contract email in section A may still arrive at step 4; answer it the same way.
+
+**Source for this section**: the text of a "토스페이먼츠 PG 구축" notice the user pasted on 2026-12-09. Its date and the program it belongs to were not given, and it was not checked against a Toss Payments page. The user's own notice wins over this section.

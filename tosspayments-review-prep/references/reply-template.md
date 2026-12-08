@@ -41,6 +41,31 @@ Reply in the same thread as the contract email. Keep Toss Payments' own numberin
 {담당자명} 드림
 ```
 
+## Slack onboarding route
+
+For the "토스페이먼츠 PG 구축" notice ([requirements.md, section H](requirements.md#h-slack-onboarding-route-pg-구축-notice)). The user posts this themselves; there is no Gmail draft.
+
+```text
+안녕하세요, {상호명} {담당자명}입니다. PG 구축에 필요한 정보 전달드립니다.
+
+1. 사업자등록번호 : {000-00-00000}
+   담당자 : {이름} / {연락처} / {이메일}
+2. 업종 : {업종}
+3. BM 설명 : {결제를 통해 고객이 얻는 효익 2~4문장}
+4. 홈페이지 : {URL}
+   - 하단 사업자정보 5가지 : 사업자등록증과 동일하게 기재 완료
+   - 결제창(테스트키) : 연동 완료 ({결제 경로 URL})
+   - 테스트 계정 ID/PW : [직접 입력]
+   - 이용약관(환불 규정, 서비스/배송 기간) : {URL}
+5. 심사 정보
+   - 예상 매출액 : {월 ___원}
+   - 정산 한도 : {___원}
+   - 객단가 : 평균 {___원} / 최고 {___원}
+   - 결제수단 : {국내카드/간편결제, 해외카드/간편결제, 계좌이체 중 선택}
+   - 결제서비스 : {단건 결제, 빌링, 링크페이, 결제위젯, 키인, 브랜드페이, 오프라인 중 선택}
+6. 서류 : 전자신청 링크 수신 후 제출하겠습니다. ({개인 | 법인}사업자)
+```
+
 ## Rules
 
 - State only what is true today. An item that is not done is written as not done with the date it will be, or the reply waits until it is done. A "완료" the reviewer cannot confirm on the site costs a rejection and another 3 to 5 business days.
