@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -20,8 +20,10 @@ npx skills add callmejustdodo/skills --skill product-planning
 npx skills add callmejustdodo/skills --skill card-news-publish
 npx skills add callmejustdodo/skills --skill korean-tax-invoice
 npx skills add callmejustdodo/skills --skill ntfy-done-hook
+npx skills add callmejustdodo/skills --skill client-call-debrief
 npx skills add callmejustdodo/skills --skill landing-redesign
 npx skills add callmejustdodo/skills --skill company-sales-brief
+npx skills add callmejustdodo/skills --skill repo-conventions
 npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill design-patterns
 ```
@@ -39,6 +41,8 @@ npx skills add callmejustdodo/skills --skill design-patterns
 | [`ntfy-done-hook`](./ntfy-done-hook) | Pushes an [ntfy](https://ntfy.sh) notification to your phone when Claude Code finishes or needs your answer, with a summary of the last work, the session, and the device. |
 | [`landing-redesign`](./landing-redesign) | Finds real reference sites (A1 Gallery, 21st), renders them into three named design directions with one comparison board each, rebuilds the chosen one as a single HTML page, inspects it at 1440/768/390, and deploys it to Vercel with a live check. |
 | [`company-sales-brief`](./company-sales-brief) | Researches the company on the other side of a call from its website and public sources and writes a Korean A4 PDF report whose first page is a one-page sales call brief (bottlenecks, sales points, persuasion strategy, objections, call flow). Can post it to Slack through a named bot. |
+| [`client-call-debrief`](./client-call-debrief) | Transcribes a client sales call (ElevenLabs Scribe v2), writes minutes, finds the client's psychological hurdles with quoted evidence, and plans follow-up actions plus a message draft (never sent). Saves to Obsidian. |
+| [`repo-conventions`](./repo-conventions) | Sets up a repository's rules for agents and teammates: AGENTS.md (branches, GitHub Flow, Conventional Commits + Lore trailers), a pull request template, issue forms, and a zero-dependency Markdown link checker with a CI job. Merges into existing files and changes GitHub settings only on a yes. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
 
@@ -48,20 +52,22 @@ npx skills add callmejustdodo/skills --skill design-patterns
 |------------|-------------|---------|
 | [`gws`](https://github.com/nicholasgasior/gws) | followup-mail | See gws docs |
 | [`ntn`](https://ntn.dev) | voice-memo-2-meeting-note | `curl -fsSL https://ntn.dev \| bash` |
-| `ELEVENLABS_API_KEY` | voice-memo-2-meeting-note | [elevenlabs.io](https://elevenlabs.io) |
+| `ELEVENLABS_API_KEY` | voice-memo-2-meeting-note, client-call-debrief | [elevenlabs.io](https://elevenlabs.io) |
 | `ffprobe` | voice-memo-2-meeting-note | `brew install ffmpeg` |
-| `python3` + `elevenlabs` SDK | voice-memo-2-meeting-note | `pip install elevenlabs` |
+| `python3` + `elevenlabs` SDK | voice-memo-2-meeting-note, client-call-debrief | `pip install elevenlabs` |
 | [`uv`](https://docs.astral.sh/uv/) | card-news-publish | `brew install uv` |
 | Slack app (Socket Mode), Meta Instagram/Threads tokens, Supabase project | card-news-publish | See [`card-news-publish/SKILL.md`](./card-news-publish/SKILL.md); keys go in `card-news-publish/.env` |
 | Node.js 18+ + one-time build | korean-tax-invoice | `cd korean-tax-invoice && npm install && npm run build` |
+| `OBSIDIAN_VAULT` | client-call-debrief | Vault root path in the repo `.env` |
 | A1 Gallery plugin, Image Deep Research plugin | landing-redesign | `claude plugin install` from the Anthropic plugin directory |
 | [`21st`](https://21st.dev) CLI | landing-redesign | `npm i -g @21st-dev/cli && 21st login` |
 | `design-taste-frontend` and `tastemaker` skills | landing-redesign | `npx skills add` (inspector and contrast/motion checks) |
 | Vercel CLI, Chrome, `pip install pillow` | landing-redesign | `npm i -g vercel && vercel login` |
 | Chrome, [poppler](https://poppler.freedesktop.org), macOS `sips`, [`uv`](https://docs.astral.sh/uv/) (Slack posting only) | company-sales-brief | `brew install poppler uv` |
+| Node.js 18+, [`gh`](https://cli.github.com) (optional: repository details and settings) | repo-conventions | `brew install node gh && gh auth login` |
+| Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
-| Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
 
 ## Setup
 
@@ -166,6 +172,20 @@ The skill:
 
 Keys live in a gitignored `card-news-publish/.env` (template: `card-news-publish/.env.example`). Missing platform keys make [발행] skip that platform and say why.
 
+### client-call-debrief
+
+Trigger by saying things like:
+- "클라이언트 통화 녹음 정리해줘", "이 세일즈 콜 디브리프 해줘"
+- "고객 허들 찾아서 후속 액션 정해줘"
+
+The skill:
+1. Transcribes the call with Scribe v2 (diarized; `--roles` labels a 1:1 call as `agent`/`customer`)
+2. Computes call signals: talk share, client response delays, and hurdle cue words in the client's lines (`scripts/analyze_call.py`, no API calls)
+3. Writes minutes as thematic Q&A, the client's hurdles (type, strength, quoted evidence, a question to check it), deal temperature, prioritized follow-up actions, a follow-up message draft, and feedback on your own call habits
+4. Saves a debrief note and a transcript note to `$OBSIDIAN_VAULT/50 Meetings/`, and compares with earlier debriefs for the same client
+
+It never sends the follow-up message. It can hand a mail version to `followup-mail` for a Gmail draft.
+
 ### korean-tax-invoice
 
 Trigger by saying things like:
@@ -218,6 +238,19 @@ The installer copies the hook script to `~/.claude/hooks/ntfy-done-hook.sh` and 
 
 Topics on ntfy.sh are public, and summaries and session names come from your conversations. Choose a topic name that is hard to guess, or turn those parts off.
 
+### repo-conventions
+
+Trigger by saying things like:
+- "이 레포에 규칙 세팅해줘", "AGENTS.md 만들어줘", "PR 템플릿이랑 이슈 템플릿 추가해줘"
+- "set up repo conventions", "add an AGENTS.md"
+
+The skill:
+1. Reads the repository (README, existing AGENTS.md/CLAUDE.md, templates, workflows, scripts, default branch) and asks only what it cannot see: team or solo workflow, and optional sections (reference repositories, a translation mirror, spec-driven changes)
+2. Writes `AGENTS.md` with a `CLAUDE.md` symlink, `.github/pull_request_template.md`, issue forms (bug, idea, task, document mismatch) and `scripts/check-documentation.mjs` with a `documentation` CI job, merging into existing files instead of overwriting them
+3. Verifies: no leftover placeholders, the link checker passes, the YAML parses
+4. Commits on a `docs/` branch, opens a pull request, or changes merge methods and branch protection only after you say yes
+
+The link checker runs on its own too: `node repo-conventions/scripts/check-documentation.mjs [paths] [--exclude dir]`. It follows GitHub's heading anchors (including Korean headings), ignores code and comments, and catches file-name case mismatches that pass on macOS but break on GitHub. Tests: `node --test repo-conventions/tests/check-documentation.test.mjs`.
 ### landing-redesign
 
 Trigger by saying things like:
@@ -231,6 +264,7 @@ The skill:
 4. Deploys to Vercel when asked and verifies the live URL; later copy edits are a quick edit and redeploy
 
 Setup, including the plugins and CLIs it uses, is in [`landing-redesign/SETUP.md`](./landing-redesign/SETUP.md). Tests: `uv run --with pillow python -m unittest discover -s landing-redesign/tests`.
+
 ### company-sales-brief
 
 Trigger by saying things like:
@@ -294,6 +328,7 @@ Key variables:
 | `NOTION_WS_LEGACY` | Secondary/legacy workspace UUID |
 | `NOTION_PRIMARY_MEETING_DB` | Meeting Notes database ID |
 | `NOTION_PRIMARY_MEETING_DS` | Meeting Notes data_source ID |
+| `OBSIDIAN_VAULT` | Obsidian vault root for client-call-debrief notes |
 
 See `.env.example` for the full list.
 
