@@ -9,7 +9,7 @@ to what the user will act on; the skills' full worksheets go in the appendix onl
 - 날짜: YYYY-MM-DD
 - 대상: <URL, file or "pasted text">
 - 목표: <one sentence> / 성공 지표: <number>
-- 실행 방식: <skill: installed | fallback>, ...
+- 적용한 방법: <method>, ...
 
 ## 진단
 

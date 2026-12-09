@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a marketing-book router that picks and runs the right wondelai book skills on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -47,7 +47,7 @@ npx skills add callmejustdodo/skills --skill gtm-teardown
 | [`repo-conventions`](./repo-conventions) | Sets up a repository's rules for agents and teammates: AGENTS.md (branches, GitHub Flow, Conventional Commits + Lore trailers), a pull request template, issue forms, and a zero-dependency Markdown link checker with a CI job. Merges into existing files and changes GitHub settings only on a yes. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
-| [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven wondelai marketing-book skills (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
+| [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven bundled marketing-book methods (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue; MIT, from [wondelai/skills](https://github.com/wondelai/skills)) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
 | [`gtm-teardown`](./gtm-teardown) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 
 ## Prerequisites
@@ -71,7 +71,6 @@ npx skills add callmejustdodo/skills --skill gtm-teardown
 | Node.js 18+, [`gh`](https://cli.github.com) (optional: repository details and settings) | repo-conventions | `brew install node gh && gh auth login` |
 | Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
-| Node.js + the seven [wondelai](https://github.com/wondelai/skills) skills (optional; falls back to built-in briefs) | marketing-books | The skill shows the `npx skills add wondelai/skills --skill ...` command and runs it only on a yes |
 | Python 3.9+, Claude in Chrome (optional: Instagram and Meta Ad Library behind login), `yt-dlp` (optional: YouTube metadata) | gtm-teardown | `brew install yt-dlp` |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
@@ -326,13 +325,12 @@ Trigger by saying things like:
 - "make this offer sell better", "which marketing skill should I use"
 
 The skill:
-1. Checks which of the seven wondelai skills are installed and offers the project-scoped install command; without them it runs the built-in fallback briefs and says so
-2. Reads the real asset (URL, file or pasted text) and asks for the facts it lacks: goal, buyer, offer, price and the evidence that actually exists
-3. Finds the earliest broken layer (positioning → offer → message → memorability → spread, lead capture or outbound) and proposes one to three skills in that order
-4. Runs each skill on the asset, scoring before and after with that skill's own 0–10 rubric, and carries each result into the next
-5. Writes the revised asset and a report to `marketing-review/` in the working folder, with placeholders where real testimonials or numbers are needed
+1. Reads the real asset (URL, file or pasted text) and asks for the facts it lacks: goal, buyer, offer, price and the evidence that actually exists
+2. Finds the earliest broken layer (positioning → offer → message → memorability → spread, lead capture or outbound) and proposes one to three methods in that order
+3. Runs each method on the asset, scoring before and after with that method's own 0–10 rubric, and carries each result into the next
+4. Writes the revised asset and a report to `marketing-review/` in the working folder, with placeholders where real testimonials or numbers are needed
 
-It writes files only; it never posts, sends or invents scarcity, reviews or numbers.
+The seven methods are bundled in `marketing-books/books/` (MIT, from wondelai/skills), so nothing else needs installing. It writes files only; it never posts, sends or invents scarcity, reviews or numbers.
 
 ### gtm-teardown
 
