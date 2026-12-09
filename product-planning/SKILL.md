@@ -110,7 +110,7 @@ Default proposals are starting points for that discussion, never a project's con
 
 Once the platform and MVP scope are clear, search for starters, UI templates, and design-system foundations without waiting to be asked, following [references/template-research.md](references/template-research.md): visual references and a compact design system before the mockup, starter fit in the tech spec after approval, setup and adaptation in the implementation plan. Research never bypasses the mockup gate or starts production work.
 
-Carry the delivery platform, target devices/OS, and platform priority through every later document and the mockup. Record the agreed stack and the user's confirmation or delegation in the tech spec as the document guide describes, keeping unresolved choices visibly open. The mockup need not run on the production stack.
+Record the delivery platform, target devices/OS, and platform priority in the PRD (the one-pager holds only its five sections), and carry them through every later document and the mockup. Record the agreed stack and the user's confirmation or delegation in the tech spec as the document guide describes, keeping unresolved choices visibly open. The mockup need not run on the production stack.
 
 ## Progress record
 
@@ -128,7 +128,7 @@ Keep the progress record as the last section of `0_one_pager.md`. If the one-pag
 | 4_techspec.md | not started | — | — | — | — |
 
 **Decisions**
-- D-001 (confirmed 2026-10-22, user answer): Web app first; phone browsers must work. Affects 0_one_pager.md, 1_product_requirements_documentation.md.
+- D-001 (confirmed 2026-10-22, user answer): Web app first; phone browsers must work. Affects 1_product_requirements_documentation.md.
 - D-002 (assumed, delegated): … Check in TASK-004.
 - D-003 (open): … Affects 4_techspec.md.
 

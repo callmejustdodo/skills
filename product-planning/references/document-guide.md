@@ -10,8 +10,8 @@ Explore the relevant topics through follow-up questions across multiple turns. T
 
 | Stage | Intent to understand before drafting a review-ready document |
 | --- | --- |
-| One-pager | Why this product now; who first needs it; a recent problem episode; current workaround and its shortcomings; desired change; first-release boundaries and platform. |
-| PRD | Why each core capability matters; what is essential versus negotiable; business rules, permissions, and data expectations; what success and unacceptable failure look like. |
+| One-pager | Why this product now; who first needs it; a recent problem episode; current workaround and its shortcomings; desired change; the three capabilities that matter most. Establish the delivery platform during this interview, but record it in the PRD. |
+| PRD | First-release boundaries and platform; why each core capability matters; what is essential versus negotiable; business rules, permissions, and data expectations; what success and unacceptable failure look like; known schedule, budget, and risks. |
 | User stories | A concrete start-to-finish usage example; the actor's context and information; decisions they make; what happens after success, interruption, or failure. |
 | Screens and flows | What someone should see and do first; information/action priority; preferred interaction patterns and examples they like or dislike, with reasons; important device and accessibility needs. |
 | Technical specification | Discuss the development stack together: existing technology and skills, the user's preferences, suitable options, and reasons for the choice. Explore privacy, offline/connectivity, integrations, scale expectations, budget, and who operates it. Explain relevant tradeoffs through consequences the user understands; obtain their choice or explicit delegation. |
@@ -23,26 +23,30 @@ Use stable IDs such as `FR-001` for requirements, `US-001` for stories, `SC-001`
 
 ## 0_one_pager.md — Why and for whom
 
-Include:
+Keep the one-pager to one screen. Its reviewed content is exactly these five sections, in this order, and nothing else:
 
-- Product in one sentence, core end user, problem, and current workaround.
-- Proposed solution and the change it should create for end users.
-- Core MVP value, included scope, and excluded scope.
-- Success signals and measurement methods; distinguish goals and assumptions from evidence.
-- Delivery format (website/web app, installed mobile app, desktop app, or other interface), target devices/OS, and first-release platform priority. Distinguish mobile browser use from an installed app.
-- Known schedule, budget, operating constraints, significant risks, and open decisions.
-- A final `## Planning progress` section in the [progress record](../SKILL.md#progress-record) format. It is bookkeeping and not part of the document's reviewed content.
+1. **One-line summary:** the product in one sentence.
+2. **Target customer:** the core end users who need it first.
+3. **Their problem:** the problem and the current workaround, grounded in what the user actually described. Do not present your own hypotheses as the user's experience or fabricate market evidence.
+4. **Solution:** what the product does about it and the change it should create for end users.
+5. **Three key features:** the three capabilities that carry the core value. Group smaller features under them rather than listing more.
 
-Ask when needed: "Who will use this first?", "If the first version does only one thing well, what should it be?", or "Will people use this in a browser, install it on their phone or computer, or use another interface?"
+Everything else belongs downstream, not here: MVP scope and exclusions, success signals, delivery format and platform, schedule, budget, risks, and open decisions go in the PRD; technology goes in the tech spec. Link to those documents instead of summarizing them. If the user asks for another section in the one-pager, add it; do not add one on your own.
 
-Exit: The end users, problem, value, MVP boundary, and delivery platform are clear. Resolve the platform through the user's answer or explicit delegation before finalizing platform-dependent designs; do not fabricate market evidence.
+After the five sections, keep a final `## Planning progress` section in the [progress record](../SKILL.md#progress-record) format. It is bookkeeping and not part of the document's reviewed content.
+
+Ask when needed: "Who will use this first?", "What happened the last time this problem came up?", or "If the first version does only three things well, what should they be?"
+
+Exit: The end users, their problem, the solution, and the three key features are clear and reflect the user's own answers. The delivery platform is still established early in discovery (see [Start or resume](../SKILL.md#start-or-resume)), but it is recorded in the PRD.
 
 ## 1_product_requirements_documentation.md — Required behavior
 
 Include:
 
-- Product goals and MVP boundaries, linked to the one-pager.
-- Supported platforms/devices and relevant platform constraints, such as installation/distribution, offline behavior, or device permissions. Include only what the product needs.
+- Product goals, linked to the one-pager, and MVP boundaries: included scope and excluded scope.
+- Success signals and measurement methods; distinguish goals and assumptions from evidence.
+- Delivery format (website/web app, installed mobile app, desktop app, or other interface), target devices/OS, and first-release platform priority. Distinguish mobile browser use from an installed app. Add relevant platform constraints, such as installation/distribution, offline behavior, or device permissions. Include only what the product needs.
+- Known schedule, budget, operating constraints, and significant risks.
 - Functional requirements with ID, actor/trigger, expected behavior, priority, and observable acceptance criteria.
 - Relevant roles/permissions, business rules, inputs/outputs, and data retention/deletion needs.
 - Relevant nonfunctional requirements such as performance, accessibility, reliability, and security. Explain numerical targets or label assumptions.
@@ -50,7 +54,7 @@ Include:
 
 Ask when needed: "Who should be allowed to do this?" or "What can be left out of the first release?"
 
-Exit: Every MVP requirement has acceptance criteria; required and later scope are distinct. Avoid prematurely fixing screen layouts or implementation details.
+Exit: Every MVP requirement has acceptance criteria; required and later scope are distinct; the delivery platform is resolved through the user's answer or explicit delegation before platform-dependent designs are finalized. Avoid prematurely fixing screen layouts or implementation details.
 
 ## 2_user_stories.md — User outcomes
 
