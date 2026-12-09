@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a marketing-book router that picks and runs the right wondelai book skills on one offer or page, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a marketing-book router that picks and runs the right wondelai book skills on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -27,6 +27,7 @@ npx skills add callmejustdodo/skills --skill repo-conventions
 npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill design-patterns
 npx skills add callmejustdodo/skills --skill marketing-books
+npx skills add callmejustdodo/skills --skill gtm-teardown
 ```
 
 ## Skills
@@ -47,6 +48,7 @@ npx skills add callmejustdodo/skills --skill marketing-books
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
 | [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven wondelai marketing-book skills (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
+| [`gtm-teardown`](./gtm-teardown) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 
 ## Prerequisites
 
@@ -70,6 +72,7 @@ npx skills add callmejustdodo/skills --skill marketing-books
 | Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
 | Node.js + the seven [wondelai](https://github.com/wondelai/skills) skills (optional; falls back to built-in briefs) | marketing-books | The skill shows the `npx skills add wondelai/skills --skill ...` command and runs it only on a yes |
+| Python 3.9+, Claude in Chrome (optional: Instagram and Meta Ad Library behind login), `yt-dlp` (optional: YouTube metadata) | gtm-teardown | `brew install yt-dlp` |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
 ## Setup
@@ -330,6 +333,22 @@ The skill:
 5. Writes the revised asset and a report to `marketing-review/` in the working folder, with placeholders where real testimonials or numbers are needed
 
 It writes files only; it never posts, sends or invents scarcity, reviews or numbers.
+
+### gtm-teardown
+
+Trigger by saying things like:
+- "이 브랜드 어떻게 마케팅했는지 분석해줘", "어디서 바이럴됐는지 찾아줘", "GTM 역설계해줘"
+- "광고 라이브러리 뒤져서 무슨 광고 돌리는지 봐줘", "경쟁사 마케팅 전략 뜯어봐줘"
+- "how did this brand grow", "reverse engineer their marketing"
+
+The skill:
+1. Pins down the brand (domain, Korean and English names, legal entity, founders) and runs `detect_stack.py` for the pixels, analytics, CRM and official social links on its site, including tools loaded from its script bundles and Google Tag Manager containers
+2. Reads its owned channels (Instagram, Facebook, YouTube, TikTok, Naver, KakaoTalk channel, app stores) without following, liking or messaging anyone
+3. Reads the Meta Ad Library, Google Ads Transparency Center and LinkedIn and TikTok libraries, sorting ads by how long they have run and clustering them by hook, angle, format and offer
+4. Searches Google and Naver for press, paid influencers and 체험단, community threads and collaborations, and traces each viral moment back to its first post to decide whether it was seeded or organic
+5. Builds a dated timeline with search-trend spikes and writes `gtm-teardown/<date>-<brand>/report.md` in the working folder, with a source and a 확인/추정/가설 label on every claim
+
+It never states spend or revenue figures no source gives. Tests: `python3 -m unittest discover -s gtm-teardown/tests`.
 
 ## Config (`.env`)
 
