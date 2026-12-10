@@ -2,7 +2,7 @@
 name: brand-ads-finder
 description: "Find every ad a brand runs in the public ad libraries (Meta, Google/YouTube, TikTok, LinkedIn, Naver), including ads run from accounts with a different name: searches by brand name, by website address and by each new account found until none appears, then writes a table of every ad with links, accounts, run length, angle and on-screen hook. On request, downloads the winning ads' videos to a chosen folder and writes a scene-by-scene analysis. Use when the user says 이 브랜드 광고 전부 찾아줘, 광고 라이브러리 뒤져줘, 무슨 광고 돌리는지 봐줘, 다른 계정으로 돌리는 광고도 찾아줘, 메타 광고 찾아줘, 유튜브 광고 찾아줘, 위닝 광고 영상 받아줘, 광고 영상 분석해줘, 'find all ads for <brand>', 'what ads are they running'. gtm-reverse-engineering calls it for its ad step. Not for a full GTM teardown or a brand's organic posts (use gtm-reverse-engineering), or for making ads (use ad-creative)."
 metadata:
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # Brand Ads Finder
@@ -64,7 +64,7 @@ Either can be chosen without the other (analysis needs the files, so analysis al
 
 Don't guess a domain: find it on the brand's own site or social bio.
 
-## Step 2 — Search, then follow new accounts
+## Step 2 — Search, then follow new accounts and landing domains
 
 1. Print the first round of URLs:
 
@@ -72,12 +72,20 @@ Don't guess a domain: find it on the brand's own site or social bio.
    python3 "$SKILL_DIR/scripts/ad_search.py" urls --brand "<브랜드>" --domain <domain> --country KR
    ```
 
+   Every domain is searched in Meta (exact phrase, in the country and worldwide), Google Ads Transparency (the
+   country and anywhere) and Naver. Add any other domain the brand already uses (an app or campaign subdomain, a
+   second brand site) to `--domain` from the start.
+
 2. Open each URL in the chosen browser. In every result, keep an ad only if its landing URL is the brand's
    domain, or it names the brand's product, or its creative is the brand's; drop keyword noise (a domain like
    `pully.today` also matches "today" in a loose search, which is why the domain search is exact-match).
-3. Note every account (page, advertiser, channel) that ran a kept ad. Any name not searched yet is a new alias:
-   run `urls` again with all aliases (`--alias "<이름>" "<이름>"`) and open only the new URLs.
-4. Repeat until a round finds no new account. Usually one or two rounds.
+3. Note every account (page, advertiser, channel) that ran a kept ad, and every landing domain those ads link
+   to. Any account name not searched yet is a new alias; any landing host not searched yet (a subdomain, a
+   separate landing or shop domain, or a link-hub address such as `linktr.ee/<id>`) is a new domain. Run `urls`
+   again with all of them (`--alias "<이름>" … --domain <도메인> <도메인> …`) and open only the new URLs.
+   Leave out shared hosts that are not the brand's (an app store, a marketplace's main domain): search the
+   brand's store or seller page name as an alias instead.
+4. Repeat until a round finds no new account and no new domain. Usually one or two rounds.
 5. For each account that is not the official one, record how it is tied to the brand: landing domain, product
    name, a disclosure, the page transparency, or only a similar creative. Label the tie `확인` only for the first
    three; a similar creative alone is `추정`.

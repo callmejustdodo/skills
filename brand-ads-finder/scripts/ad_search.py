@@ -1,10 +1,12 @@
 """브랜드의 광고를 모든 광고 라이브러리에서 찾기 위한 검색 URL을 만들고, 찾은 광고를 표로 정리한다.
 
-    python3 ad_search.py urls --brand "<브랜드>" --domain <도메인> [--alias "<다른 계정 이름>" ...] [--country KR]
+    python3 ad_search.py urls --brand "<브랜드>" --domain <도메인> [<다른 랜딩 도메인> ...] [--alias "<다른 계정 이름>" ...] [--country KR]
     python3 ad_search.py report <ads_raw.txt> --out <RUN> --brand "<브랜드>" [--as-of YYYY-MM-DD]
 
-urls: 브랜드명, 웹사이트 주소(정확히 일치), --alias마다 Meta·Google·YouTube·TikTok·LinkedIn·네이버 검색 URL을
-마크다운 목록으로 출력한다. 광고 라이브러리에서 다른 이름의 계정을 찾을 때마다 --alias에 더해 다시 실행한다.
+urls: 브랜드명, --domain마다(정확히 일치, 국가와 전 세계), --alias마다 Meta·Google·YouTube·TikTok·LinkedIn·네이버
+검색 URL을 마크다운 목록으로 출력한다. 광고에서 다른 이름의 계정이나 다른 랜딩 도메인(하위 도메인, 별도 랜딩
+도메인, 링크 허브 주소)을 찾을 때마다 --alias나 --domain에 더해 다시 실행한다. 링크 허브(linktr.ee 등)는 경로까지
+검색하고 Google 도메인 검색은 하지 않는다(허브 전체가 걸린다).
 
 report: ads_raw.txt (한 줄에 광고 하나)를 읽는다.
 
@@ -43,10 +45,26 @@ def meta_url(query, country="KR", exact=False):
             f"&search_type={kind}&media_type=all{META_SORT}")
 
 
-def search_urls(brand, domain="", aliases=(), country="KR"):
-    """[(라이브러리, 무엇으로, URL)]. 순서대로 열면 된다."""
-    domain = re.sub(r"^https?://", "", domain or "").split("/")[0].removeprefix("www.")
-    names = [brand] + [a for a in aliases if a and a not in (brand, domain)]
+LINK_HUBS = {"linktr.ee", "litt.ly", "link.inpock.co.kr", "inpock.co.kr", "bit.ly", "beacons.ai", "lnk.bio",
+             "taplink.cc", "linkin.bio", "msha.ke", "url.kr", "han.gl"}
+
+
+def normalize_domain(value):
+    """'https://www.a.com/x' → ('a.com', False). 링크 허브는 경로를 남긴다: ('linktr.ee/brand', True)."""
+    v = re.sub(r"^https?://", "", (value or "").strip()).removeprefix("www.").rstrip("/")
+    host = v.split("/")[0].lower()
+    if host in LINK_HUBS and "/" in v:
+        return host + "/" + v.split("/", 1)[1].split("?")[0], True
+    return host, False
+
+
+def search_urls(brand, domains=(), aliases=(), country="KR"):
+    """[(라이브러리, 무엇으로, URL)]. 순서대로 열면 된다. domains는 문자열 하나 또는 여러 개."""
+    if isinstance(domains, str):
+        domains = [domains]
+    norm = list(dict.fromkeys(d for d in (normalize_domain(x) for x in domains) if d[0]))
+    domain_names = {d for d, _ in norm}
+    names = [brand] + [a for a in aliases if a and a != brand and a not in domain_names]
     names = list(dict.fromkeys(n for n in names if n))
     out = []
     for i, name in enumerate(names):
@@ -54,19 +72,22 @@ def search_urls(brand, domain="", aliases=(), country="KR"):
         out.append(("Meta", label, meta_url(name, country, exact=i > 0)))
     if brand:
         out.append(("Meta", "브랜드명 (전 세계)", meta_url(brand, "ALL")))
-    if domain:
-        out.append(("Meta", f"웹사이트 주소 {domain}", meta_url(domain, country, exact=True)))
-        out.append(("Google·YouTube", f"웹사이트 주소 {domain}",
-                    f"https://adstransparency.google.com/?region={country}&domain={q(domain)}"))
-        out.append(("Google·YouTube", f"웹사이트 주소 {domain} (전 지역)",
-                    f"https://adstransparency.google.com/?region=anywhere&domain={q(domain)}"))
+    for domain, hub in norm:
+        kind = "링크 허브" if hub else "웹사이트 주소"
+        out.append(("Meta", f"{kind} {domain}", meta_url(domain, country, exact=True)))
+        out.append(("Meta", f"{kind} {domain} (전 세계)", meta_url(domain, "ALL", exact=True)))
+        if not hub:
+            out.append(("Google·YouTube", f"웹사이트 주소 {domain}",
+                        f"https://adstransparency.google.com/?region={country}&domain={q(domain)}"))
+            out.append(("Google·YouTube", f"웹사이트 주소 {domain} (전 지역)",
+                        f"https://adstransparency.google.com/?region=anywhere&domain={q(domain)}"))
     out.append(("Google·YouTube", "광고주 이름 (검색창에 직접 입력)", "https://adstransparency.google.com/"))
     for name in names:
         out.append(("TikTok", f"광고주 {name} (EU 노출분)", f"https://library.tiktok.com/ads?region=all&adv_name={q(name)}"))
         out.append(("LinkedIn", f"회사 {name}", f"https://www.linkedin.com/ad-library/search?companyName={q(name)}"))
     out.append(("TikTok", "Creative Center 인기 광고 (업종별)",
                 "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en"))
-    for name in names[:1] + ([domain] if domain else []):
+    for name in names[:1] + [d for d, hub in norm if not hub]:
         out.append(("Naver", f"검색광고 스냅샷: {name}", f"https://search.naver.com/search.naver?query={q(name)}"))
     return out
 
@@ -140,7 +161,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("urls", help="검색 URL 목록")
     u.add_argument("--brand", required=True)
-    u.add_argument("--domain", default="")
+    u.add_argument("--domain", nargs="*", default=[], help="웹사이트와 광고에서 찾은 다른 랜딩 도메인·링크 허브 주소")
     u.add_argument("--alias", nargs="*", default=[])
     u.add_argument("--country", default="KR")
     r = sub.add_parser("report", help="ads_raw.txt → ads.csv, ads.md")

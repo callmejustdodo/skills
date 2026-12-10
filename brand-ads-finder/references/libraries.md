@@ -1,7 +1,7 @@
 # Ad libraries
 
 What each library shows, how to search it so other-named accounts surface, and how to read and extract ads.
-`ad_search.py urls` prints every search URL below for the brand, its domain and each alias.
+`ad_search.py urls` prints every search URL below for the brand, each of its domains and each alias.
 
 ## Contents
 
@@ -25,8 +25,11 @@ What each library shows, how to search it so other-named accounts surface, and h
 
 The official page is often not the only advertiser.
 
-- **Three searches in Meta, then repeat.** Search the brand name (loose), the website address (exact phrase,
-  `"pully.today"`) and each account name found so far (exact phrase). A loose domain search is noisy because the
+- **Three searches in Meta, then repeat.** Search the brand name (loose), each website address (exact phrase,
+  `"pully.today"`, in the country and worldwide) and each account name found so far (exact phrase). The domain
+  search seems to match text shown on the ad (copy or link caption), so an ad that shows no address can be missed
+  there; the account-name rounds catch those. A link hub is searched with its path (`"linktr.ee/<id>"`); its
+  bare host would match every brand on it. A loose domain search is noisy because the
   domain's words match unrelated ads. Group results by page name: a page with a different name whose ads link to
   the brand's domain or show its product is the brand's (in testing, 풀리사주 ran its top ad from a page called
   Wellnessode). Search that name next and open its page view for ads that do not mention the brand at all.

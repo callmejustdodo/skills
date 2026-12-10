@@ -31,11 +31,22 @@ class Urls(unittest.TestCase):
         self.assertEqual(sum(1 for lib, what, _ in urls if lib == "Meta" and what.startswith("계정 이름")), 1)
         self.assertIn(("TikTok", "광고주 Wellnessode (EU 노출분)"), by)
 
+    def test_domains_worldwide_and_link_hub(self):
+        urls = ad_search.search_urls("풀리", ["pully.today", "https://app.pully.today/x", "https://linktr.ee/pully?a=1"])
+        by = {(lib, what): url for lib, what, url in urls}
+        self.assertIn("country=ALL", by[("Meta", "웹사이트 주소 pully.today (전 세계)")])
+        self.assertIn(("Google·YouTube", "웹사이트 주소 app.pully.today"), by)
+        hub = by[("Meta", "링크 허브 linktr.ee/pully")]
+        self.assertIn("q=%22linktr.ee/pully%22", hub)
+        self.assertFalse(any("linktr.ee" in what for lib, what in by if lib == "Google·YouTube"))
+        self.assertFalse(any("linktr.ee" in what for lib, what in by if lib == "Naver"))
+
     def test_cli_urls(self):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            self.assertEqual(ad_search.main(["urls", "--brand", "데모", "--domain", "demo.kr", "--alias", "다른"]), 0)
+            self.assertEqual(ad_search.main(["urls", "--brand", "데모", "--domain", "demo.kr", "lp.demo.kr", "--alias", "다른"]), 0)
         self.assertIn("계정 이름 다른", buf.getvalue())
+        self.assertIn("웹사이트 주소 lp.demo.kr (전 세계)", buf.getvalue())
 
 
 class Report(unittest.TestCase):
