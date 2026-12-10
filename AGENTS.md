@@ -17,6 +17,7 @@ node repo-conventions/scripts/check-documentation.mjs --exclude repo-conventions
 (cd card-news-publish && uv run --with requests --with pillow --with pytest python -m pytest -q scripts/test_publish.py)
 node --test repo-conventions/tests/check-documentation.test.mjs                              # link checker tests
 node --test korean-design/tests/check-korean-ui.test.mjs                                     # Korean UI checker tests
+node --test skill-refactoring/tests/skill-inventory.test.mjs                                 # skill inventory tests
 ```
 
 A skill not listed here says in its `SKILL.md` or test file how its tests run. The link check leaves out `repo-conventions/templates/`, whose links resolve only in the repositories the templates are copied into.

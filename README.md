@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a skill-refactoring reviewer that applies the same rules to a skill's own folder, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -26,6 +26,7 @@ npx skills add callmejustdodo/skills --skill company-sales-brief
 npx skills add callmejustdodo/skills --skill repo-conventions
 npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill design-patterns
+npx skills add callmejustdodo/skills --skill skill-refactoring
 npx skills add callmejustdodo/skills --skill marketing-books
 npx skills add callmejustdodo/skills --skill gtm-teardown
 npx skills add callmejustdodo/skills --skill brand-ads-finder
@@ -48,6 +49,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | [`repo-conventions`](./repo-conventions) | Sets up a repository's rules for agents and teammates: AGENTS.md (branches, GitHub Flow, Conventional Commits + Lore trailers), a pull request template, issue forms, and a zero-dependency Markdown link checker with a CI job. Merges into existing files and changes GitHub settings only on a yes. |
 | [`korean-design`](./korean-design) | Designs Korean-language product UI the way Korean products are made: Hangul typography (Pretendard, `keep-all`, line height and tracking), patterns and token values from Toss, 당근 SEED, 원티드 Montage and 채널톡 Bezier, 해요체 UX writing and Korean data formats, with a checker for the mistakes that make a screen look translated. |
 | [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
+| [`skill-refactoring`](./skill-refactoring) | Reviews and tidies an agent skill's folder with the design-patterns rules: one job per skill, a description that routes, SKILL.md as a short entry point with one reference per mode, each rule in one file, mechanical steps in tested scripts. Runs an inventory script, reports findings with the smaller structure, and edits only what the user approves. |
 | [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven bundled marketing-book methods (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue; MIT, from [wondelai/skills](https://github.com/wondelai/skills)) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
 | [`gtm-teardown`](./gtm-teardown) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 | [`brand-ads-finder`](./brand-ads-finder) | Finds every ad a brand runs across the Meta, Google/YouTube, TikTok, LinkedIn and Naver ad listings, searching by brand name, by website address and by every other account name it turns up until no new account appears. Reads each ad's details, landing page and first frame, and writes a table of all ads with links, accounts and run length. |
@@ -319,6 +321,21 @@ The skill:
 5. Records the decision as a short ADR with a "Not now" section
 
 It has no scripts and nothing to install.
+
+### skill-refactoring
+
+Trigger by saying things like:
+- "스킬 구조 정리해줘", "스킬 구성 깔끔하게 해줘", "SKILL.md 너무 길어", "스킬 과설계인지 봐줘"
+- "review this skill's structure", "clean up this skill"
+
+The skill:
+1. Runs `scripts/skill-inventory.mjs` on the skill folder: frontmatter, line counts, how each file is reached from SKILL.md, broken links, and lines repeated in two files
+2. Reads every file and writes down the skill's job, its modes, which file each step reads, sibling skills, and the steps the agent repeats by hand
+3. Reviews against the design-patterns rules mapped onto skill parts (description as routing, SKILL.md as a facade, references loaded per mode, scripts for mechanical steps) and reports findings with a remove, merge, move, split, add or keep verdict
+4. Shows a change plan and edits only the lines the user approves, keeping every rule and updating every link that moves
+5. Runs the inventory, the skill's tests and the repository's checks again and reports before and after
+
+Works on any folder with a `SKILL.md`. Tests: `node --test skill-refactoring/tests/skill-inventory.test.mjs`.
 
 ### marketing-books
 
