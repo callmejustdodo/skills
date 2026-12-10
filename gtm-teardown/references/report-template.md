@@ -4,6 +4,10 @@ Write the report in Korean unless the user asks otherwise. Short sentences; ever
 carries `확인`, `추정` or `가설` (see [analysis-framework.md](analysis-framework.md)). Delete a section that has no
 evidence instead of filling it, and say so in the coverage table.
 
+Two files, both named after the brand: A is `<브랜드>-GTM-리포트.md`, B is `<브랜드>-콘텐츠-광고-분석.md`.
+
+## A. GTM 리포트
+
 ```markdown
 # <브랜드> GTM 리버스 엔지니어링
 
@@ -78,4 +82,51 @@ evidence instead of filling it, and say so in the coverage table.
 ## 부록: 출처 목록
 
 1. <제목> — <URL> (<접속일>)
+```
+
+## B. 콘텐츠·광고 분석
+
+Written from `inventory.md`. Every post or ad the text names carries its link. Numbers are medians unless
+stated, with the post count beside them.
+
+```markdown
+# <브랜드> 콘텐츠·광고 전수 분석
+
+수집일 <YYYY-MM-DD>. 공개된 게시물과 광고 라이브러리만 봤고, 지표는 수집 시점 값이다.
+전체 목록은 [all_posts.csv](all_posts.csv)(<N>개)와 [ads.csv](ads.csv)(<N>개)에 있다.
+
+## 1. 한눈에
+
+| 채널 | 게시물 | 기간 | 조회 중앙값 | 총 조회 | 판단 |
+|---|---|---|---|---|---|
+
+**결론:** <어느 채널의 어떤 장치가 성과를 냈나, 2–3줄> — <확인/추정>
+
+## 2. <주력 채널>: 잘된 게시물 TOP 10
+
+| # | 날짜 | 조회 | 좋아요 | 댓글 | CTA | 화면 훅(첫 프레임 자막) | 캡션 첫 줄 | 캡처 | 링크 |
+|---|---|---|---|---|---|---|---|---|---|
+
+### 왜 잘됐나
+
+1. <장치: 예) 댓글 게이트 — 있음 N개 조회 X / 없음 N개 조회 Y> — <신뢰도>
+2. <훅 형식> 3. <주제> 4. <시기: 월별 정점과 하락>
+
+## 3–5. <다른 채널마다 한 절: 상위 3–5개 링크 표, 주력 채널과 다른 점>
+
+## 6. 광고
+
+| 순위 | 시작 | 운영일 | 페이지 | 앵글 | 화면 훅 | 카피 요지 | 랜딩 오퍼 | 캡처 | 링크 |
+|---|---|---|---|---|---|---|---|---|---|
+
+- brand-ads-finder의 `ads.md`에서 옮긴다. 위닝 광고 영상 분석을 했으면 [<브랜드>-위닝광고-영상분석.md](<브랜드>-위닝광고-영상분석.md)를 링크하고 훅·구성 요약을 한 줄씩 붙인다. 라이브러리마다(Meta, Google·YouTube, TikTok, 네이버) 나눠도 된다.
+- 광고를 돌리는 계정 수와 공식 계정이 아닌 페이지의 투명성 정보(개설일, 이름 변경, 관리 국가)
+- 기간 구간(90일+ / 30–90일 / 30일 미만)과 그 의미
+- 오가닉 승자 앵글과 광고 앵글 비교
+
+## 7. 가져갈 것 (방법만)
+
+## 한계
+
+- <로그인 벽, 숨겨진 지표, 자동 분류의 한계, 비공개 지출>
 ```

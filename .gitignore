@@ -7,6 +7,7 @@ voice-memo-2-meeting-note-runs/
 duration_sec.txt
 card-news-publish/decks/
 card-news-publish/state/
+gtm-teardown-runs/
 __pycache__/
 .pytest_cache/
 
@@ -16,3 +17,4 @@ __pycache__/
 
 # OMC runtime state
 .omc/
+brand-ads-runs/

@@ -30,7 +30,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 SIGNATURES = [
     ("광고 픽셀", "Meta Pixel", [r"connect\.facebook\.net/[^\"']*/fbevents\.js", r"fbq\(\s*['\"]init"],
      r"fbq\(\s*['\"]init['\"]\s*,\s*['\"](\d{6,20})"),
-    ("광고 픽셀", "Google Ads", [r"\bAW-\d{6,12}\b", r"googleadservices\.com/pagead/conversion"], r"\b(AW-\d{6,12})\b"),
+    ("광고 픽셀", "Google Ads", [r"(?-i:\bAW-\d{6,12}\b)", r"googleadservices\.com/pagead/conversion"], r"\b(AW-\d{6,12})\b"),
     ("광고 픽셀", "Kakao Pixel", [r"t1\.daumcdn\.net/kas/static/kp\.js", r"kakaoPixel\("],
      r"kakaoPixel\(\s*['\"](\d{6,25})"),
     ("광고 픽셀", "Naver 광고 전환(wcs)", [r"wcs\.naver\.net/wcslog\.js", r"wcs_add\["],
@@ -48,8 +48,8 @@ SIGNATURES = [
     ("광고 픽셀", "모비온(Mobon)", [r"mobon\.net", r"enliple"], None),
     ("광고 픽셀", "데이블(Dable)", [r"static\.dable\.io"], None),
     ("광고 픽셀", "와이더플래닛", [r"widerplanet\.com"], None),
-    ("분석", "Google Analytics 4", [r"\bG-[A-Z0-9]{6,12}\b", r"gtag/js\?id=G-"], r"\b(G-[A-Z0-9]{6,12})\b"),
-    ("분석", "Google Tag Manager", [r"googletagmanager\.com/gtm\.js", r"\bGTM-[A-Z0-9]{4,10}\b"],
+    ("분석", "Google Analytics 4", [r"(?-i:\bG-[A-Z0-9]{6,12}\b)", r"gtag/js\?id=G-"], r"\b(G-[A-Z0-9]{6,12})\b"),
+    ("분석", "Google Tag Manager", [r"googletagmanager\.com/gtm\.js", r"(?-i:\bGTM-[A-Z0-9]{4,10}\b)"],
      r"\b(GTM-[A-Z0-9]{4,10})\b"),
     ("분석", "Naver Analytics", [r"wcs\.naver\.net"], None),
     ("분석", "Microsoft Clarity", [r"clarity\.ms/tag"], None),
@@ -115,6 +115,11 @@ SOCIAL_PATTERNS = [
     ("링크 허브", r"https?://(?:linktr\.ee|litt\.ly|inpk\.link|bio\.link)/([A-Za-z0-9_.\-]{2,40})"),
 ]
 
+# 링크 허브 사이트 자체의 메뉴 경로 (계정이 아니다)
+LINK_HUB_RESERVED = {"og", "s", "sticker", "privacy", "marketplace", "blog", "blogs", "tools", "features",
+                     "link-in-bio", "solutions", "digital-business-cards", "help", "discover", "login", "register",
+                     "templates", "pricing", "admin", "about", "terms", "careers", "creator", "signup"}
+LINK_HUB_HOSTS = ("linktr.ee", "litt.ly", "inpk.link", "bio.link")
 UTM_RE = re.compile(r"[?&](utm_(?:source|medium|campaign|content|term)=[^&\"'\s<]+)", re.I)
 META_RE = re.compile(r"<meta\s+[^>]*(?:property|name)\s*=\s*[\"'](og:title|og:description|description|og:site_name)"
                      r"[\"'][^>]*content\s*=\s*[\"']([^\"']*)", re.I)
@@ -209,13 +214,18 @@ def merge_tools(into, new):
     return into
 
 
-def extract_socials(text):
-    """{채널: [식별자, ...]} 순서 유지, 중복 제거."""
+def extract_socials(text, page_host=""):
+    """{채널: [식별자, ...]} 순서 유지, 중복 제거. JSON 속 이스케이프된 URL(https:\\/\\/)도 읽는다.
+    링크 허브 페이지 자체를 읽을 때는 그 허브의 메뉴 링크를 계정으로 세지 않는다."""
+    text = text.replace("\\/", "/").replace("\\u002F", "/")
+    on_hub = any((page_host or "").endswith(h) for h in LINK_HUB_HOSTS)
     out = {}
     for name, pattern in SOCIAL_PATTERNS:
         for m in re.finditer(pattern, text, re.I):
             handle = m.group(1).rstrip("/")
             if name == "Instagram" and handle.lower() in {"p", "reel", "explore", "stories", "accounts"}:
+                continue
+            if name == "링크 허브" and (on_hub or handle.lower() in LINK_HUB_RESERVED):
                 continue
             out.setdefault(name, [])
             if handle not in out[name]:
@@ -239,18 +249,29 @@ def social_url(name, handle):
     return base.format(handle) if base else handle
 
 
+def meta_library_url(query, country="KR", exact=False):
+    """Meta 광고 라이브러리 키워드 검색 URL. exact면 따옴표로 묶어 정확히 일치하는 문구만 찾는다."""
+    q = urllib.parse.quote(f'"{query}"' if exact else query)
+    kind = "keyword_exact_phrase" if exact else "keyword_unordered"
+    return ("https://www.facebook.com/ads/library/?active_status=all&ad_type=all"
+            f"&country={country}&q={q}&search_type={kind}&media_type=all")
+
+
 def ad_library_urls(brand, domain, country="KR"):
-    """광고 라이브러리 검색 URL. 결과는 로그인 없이 브라우저로 연다."""
+    """광고 라이브러리 첫 검색 URL (브랜드명과 웹사이트 주소). 결과는 로그인 없이 브라우저로 연다.
+
+    다른 이름의 계정까지 따라가는 전체 광고 검색은 brand-ads-finder 스킬이 맡는다.
+    """
     q = urllib.parse.quote(brand or domain)
     urls = {
-        "Meta 광고 라이브러리 (키워드)": "https://www.facebook.com/ads/library/?active_status=all&ad_type=all"
-                                  f"&country={country}&q={q}&search_type=keyword_unordered&media_type=all",
-        "Meta 광고 라이브러리 (전 세계)": "https://www.facebook.com/ads/library/?active_status=all&ad_type=all"
-                                   f"&country=ALL&q={q}&search_type=keyword_unordered&media_type=all",
+        "Meta 광고 라이브러리 (키워드)": meta_library_url(brand or domain, country),
+        "Meta 광고 라이브러리 (전 세계)": meta_library_url(brand or domain, "ALL"),
         "LinkedIn 광고 라이브러리": f"https://www.linkedin.com/ad-library/search?companyName={q}",
         "TikTok 광고 라이브러리 (EU 노출분)": f"https://library.tiktok.com/ads?region=all&adv_name={q}",
         "TikTok Creative Center 인기 광고": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
     }
+    if domain:
+        urls["Meta 광고 라이브러리 (웹사이트 주소)"] = meta_library_url(domain, country, exact=True)
     if domain:
         urls["Google 광고 투명성 센터 (도메인)"] = (
             f"https://adstransparency.google.com/?region={country}&domain={urllib.parse.quote(domain)}")
@@ -274,7 +295,7 @@ def analyze(pages, gtm_texts=None, brand="", country="KR", script_texts=None):
     tools, socials, utms, metas = {}, {}, [], {}
     for url, html in pages:
         merge_tools(tools, detect_tools(html, url))
-        for name, handles in extract_socials(html).items():
+        for name, handles in extract_socials(html, urllib.parse.urlparse(url).hostname).items():
             for h in handles:
                 socials.setdefault(name, [])
                 if h not in socials[name]:

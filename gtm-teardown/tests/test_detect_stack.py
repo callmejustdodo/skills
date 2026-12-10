@@ -55,6 +55,11 @@ class DetectTools(unittest.TestCase):
         self.assertEqual(self.tools["Naver 광고 전환(wcs)"]["ids"], ["s_1a2b3c4d"])
         self.assertIn("채널톡(Channel Talk)", self.tools)
 
+    def test_id_patterns_are_case_sensitive(self):
+        tools = detect_stack.detect_tools('"alpha-g-box-outline":1,"gtm-abcd":2', "x")
+        self.assertNotIn("Google Analytics 4", tools)
+        self.assertNotIn("Google Tag Manager", tools)
+
     def test_absent_tools_not_reported(self):
         self.assertNotIn("TikTok Pixel", self.tools)
         self.assertNotIn("Shopify", self.tools)
@@ -92,6 +97,17 @@ class Socials(unittest.TestCase):
         self.assertEqual(s["네이버 블로그"], ["demobrand"])
         self.assertEqual(s["App Store"], ["id1234567890"])
 
+    def test_link_hub_menu_links_are_not_accounts(self):
+        hub = '<a href="https://linktr.ee/marketplace">x</a><a href="https://linktr.ee/blog">y</a>'
+        self.assertNotIn("링크 허브", detect_stack.extract_socials(hub, "linktr.ee"))
+        self.assertNotIn("링크 허브", detect_stack.extract_socials('<a href="https://linktr.ee/help">', "demo.kr"))
+        self.assertEqual(detect_stack.extract_socials('<a href="https://linktr.ee/demo">', "demo.kr")["링크 허브"],
+                         ["demo"])
+
+    def test_escaped_json_urls(self):
+        s = detect_stack.extract_socials('{"url":"https:\\/\\/www.instagram.com\\/demobrand\\/"}')
+        self.assertEqual(s["Instagram"], ["demobrand"])
+
     def test_social_url(self):
         self.assertEqual(detect_stack.social_url("Instagram", "demobrand"), "https://www.instagram.com/demobrand/")
         self.assertEqual(detect_stack.social_url("App Store", "id1"), "https://apps.apple.com/app/id1")
@@ -107,6 +123,10 @@ class Analyze(unittest.TestCase):
         self.assertIn("country=KR", meta_url)
         self.assertIn("q=%EB%8D%B0%EB%AA%A8", meta_url)
         self.assertIn("domain=demo.kr", r["ad_libraries"]["Google 광고 투명성 센터 (도메인)"])
+        site = r["ad_libraries"]["Meta 광고 라이브러리 (웹사이트 주소)"]
+        self.assertIn("q=%22demo.kr%22", site)
+        self.assertIn("search_type=keyword_exact_phrase", site)
+
         md = detect_stack.to_markdown(r)
         self.assertIn("| 광고 픽셀 | Meta Pixel | 123456789012345 |", md)
 
