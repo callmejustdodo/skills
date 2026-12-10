@@ -1,8 +1,8 @@
 ---
 name: brand-ads-finder
-description: "Find every ad a brand runs, across every public ad library, including ads run from accounts with a different name. Searches the Meta Ad Library by brand name, by website address and by every other page name it turns up, repeating until no new account appears; Google Ads Transparency (search, display, YouTube) by domain and advertiser, tracing YouTube ads to the channel that uploaded them; TikTok, LinkedIn and Naver search ads. Opens each ad's details, landing page and first frame, then writes a table of all ads with links, accounts, run length, angle and on-screen hook. Asks once which browser to use (Claude in Chrome, Aside or ego lite) and, when the user wants it, downloads the winning ads' original videos to a folder they choose and writes a scene-by-scene video analysis (hook, structure, captions, audio, CTA). Use when the user says 이 브랜드 광고 전부 찾아줘, 광고 라이브러리 뒤져줘, 무슨 광고 돌리는지 봐줘, 다른 계정으로 돌리는 광고도 찾아줘, 메타 광고 찾아줘, 유튜브 광고 찾아줘, 위닝 광고 영상 받아줘, 광고 영상 분석해줘, 'find all ads for <brand>', 'what ads are they running'. gtm-teardown calls it for its ad step. Not for the brand's organic posts (gtm-teardown) or for making ads (ad-creative)."
+description: "Find every ad a brand runs in the public ad libraries (Meta, Google/YouTube, TikTok, LinkedIn, Naver), including ads run from accounts with a different name: searches by brand name, by website address and by each new account found until none appears, then writes a table of every ad with links, accounts, run length, angle and on-screen hook. On request, downloads the winning ads' videos to a chosen folder and writes a scene-by-scene analysis. Use when the user says 이 브랜드 광고 전부 찾아줘, 광고 라이브러리 뒤져줘, 무슨 광고 돌리는지 봐줘, 다른 계정으로 돌리는 광고도 찾아줘, 메타 광고 찾아줘, 유튜브 광고 찾아줘, 위닝 광고 영상 받아줘, 광고 영상 분석해줘, 'find all ads for <brand>', 'what ads are they running'. gtm-teardown calls it for its ad step. Not for a full GTM teardown or a brand's organic posts (use gtm-teardown), or for making ads (use ad-creative)."
 metadata:
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Brand Ads Finder
@@ -19,7 +19,8 @@ appears**.
 | `scripts/ad_video.py` | Opt-in. `pick` chooses the winning ads from `ads.csv`; `download` fetches their videos with `yt-dlp` into the user's folder; `frames` cuts each video into first-3-second frames, scene-change frames, a 12-shot sheet, a 16 kHz audio track and `meta.json` for analysis (needs `ffmpeg`) |
 
 Standard library only (`ad_video.py` also calls `yt-dlp` and `ffmpeg`). Tests: `python3 -m unittest discover -s brand-ads-finder/tests` from the repository root.
-Read [references/libraries.md](references/libraries.md) for each library's quirks and the extraction steps.
+Read [references/libraries.md](references/libraries.md) for each library's quirks and the extraction steps (Steps 2–3),
+and [references/videos.md](references/videos.md) only in Step 5.
 
 ## Preflight
 
@@ -59,8 +60,9 @@ In the same message as the browser question, ask whether the user wants, for the
 - **Video analysis**: hook, scene structure, captions, audio and CTA for each winning ad.
 
 Either can be chosen without the other (analysis needs the files, so analysis alone downloads into
-`<RUN>/videos/`). Skip Step 5 when both are no. When gtm-teardown called this skill, it passes the answers. Don't guess a domain: find it on the brand's own
-site or social bio.
+`<RUN>/videos/`). Skip Step 5 when both are no. When gtm-teardown called this skill, it passes the answers.
+
+Don't guess a domain: find it on the brand's own site or social bio.
 
 ## Step 2 — Search, then follow new accounts
 
@@ -124,46 +126,10 @@ accounts, the top 3 ads with links, and any second account found.
 
 ## Step 5 — Winning ad videos (only when the user asked)
 
-1. Pick the winners and show them:
-
-   ```bash
-   python3 "$SKILL_DIR/scripts/ad_video.py" pick "<RUN>/ads.csv" --out "<RUN>" --top 5
-   ```
-
-   Winners are the ads running longest (90 days+, then 30–90), then the highest impression rank. If none has
-   run 30 days, the pick rests on impression rank alone: say the "winning" label is 추정. Before downloading,
-   tell the user the number of videos, where they come from (the ad library or YouTube) and the destination
-   folder, and get a go-ahead (one question; the user may drop or add ads).
-2. Download:
-
-   ```bash
-   python3 "$SKILL_DIR/scripts/ad_video.py" download "<RUN>/winners.tsv" --dest "<folder>"
-   ```
-
-   `yt-dlp` handles YouTube and TikTok; for Meta ads it often fails ("Unable to extract ad data" in testing).
-   For each failure, use the chosen browser: open the ad's page in the library, play the video, and save it
-   with the browser's own download (Aside and ego lite can save files; in Chrome open the video by itself and
-   save it, then move it from Downloads). Name it `<library>-<ad id>.mp4` in the destination. If no browser can
-   save it, list the ad links and ask the user to save them into that folder, then carry on with what is there.
-3. Analyze (only if asked):
-
-   ```bash
-   python3 "$SKILL_DIR/scripts/ad_video.py" frames "<folder>" --out "<RUN>/video-analysis"
-   ```
-
-   Look at each video's `hook-*.jpg`, `scene-*.jpg` and `sheet.jpg` with the Read tool, and read `meta.json`
-   for the length and scene-change times. Transcribe `audio.wav` with a speech-to-text skill or tool the session
-   has (for example `speech-to-text` or `transcribe`); without one, say the voice-over was not transcribed and
-   rely on on-screen captions.
-4. Write `<RUN>/<브랜드>-위닝광고-영상분석.md` in Korean:
-   - Per ad: link, account, run length, impression rank, length and aspect ratio; **0–3초 훅** (what the frame
-     shows, the on-screen text word for word, the first spoken line); **장면 구성** as a timestamped table
-     (scene, what is on screen, caption, voice); caption and audio style; when the offer and the CTA appear and
-     their wording; why it likely works (`가설`), tied to what the frames show.
-   - Across ads: a table of shared patterns (hook type, length, pacing in cuts per 10 seconds, who is on
-     screen, caption style, CTA timing) and which differ between the longest-running and the newest ads.
-   - What to take: mechanics to adapt, never the copy, footage, voice or people.
-   Link frames relatively (`video-analysis/<name>/hook-0.0s.jpg`) so the file reads with its images.
+Skip when the user said no to both in Step 1. Otherwise follow [references/videos.md](references/videos.md):
+pick the winners with `ad_video.py pick` and confirm them, download with `ad_video.py download` (the browser
+saves what `yt-dlp` cannot), and, if analysis was asked, cut frames with `ad_video.py frames` and write
+`<브랜드>-위닝광고-영상분석.md`.
 
 ## Rules
 

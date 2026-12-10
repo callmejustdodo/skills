@@ -1,8 +1,8 @@
 ---
 name: gtm-teardown
-description: "Reverse-engineer how a company or brand actually marketed itself and went to market, from public evidence. Given a brand name or URL, finds its official channels (website, Instagram, Facebook, YouTube, TikTok, Naver blog/카페, KakaoTalk channel, app stores), reads its ads in the Meta Ad Library, Google Ads Transparency Center, LinkedIn and TikTok ad libraries, detects the marketing stack on its site (Meta/Kakao/Naver/TikTok pixels, GA4, GTM containers, CRM, attribution), and searches Google and Naver for where it spread: press releases, paid influencers and 체험단, community threads (더쿠, 에펨, 디시, 블라인드, Reddit), crowdfunding and collaborations. Separates seeded from organic virality, builds a dated timeline, and writes a Korean teardown report (positioning, channel map, ad creative patterns, viral mechanics, GTM reconstruction, what to copy) where every claim has a source and a 확인/추정/가설 label. Use when the user says 이 브랜드 어떻게 마케팅했는지 분석해줘, GTM 역설계, 마케팅 리버스 엔지니어링, 어디서 바이럴됐는지 찾아줘, 광고 라이브러리 뒤져줘, 이 회사 어떻게 떴는지, 경쟁사 마케팅 전략 뜯어봐줘, 게시물·광고 전부 리스트업해줘, 잘된 게시물 분석해줘, 'how did <brand> grow', 'GTM teardown', 'reverse engineer their marketing', 'what ads are they running', 'list every post and ad and what worked'. Not for a call brief on a prospect (use company-sales-brief), a feature/pricing competitor profile (use competitor-profiling), or fixing the user's own copy (use marketing-books)."
+description: "Reverse-engineer how a company or brand went to market, from public evidence. Given a brand name or URL, finds its official channels and lists every post with what performed, finds every ad through brand-ads-finder, detects the marketing stack on its site, walks its funnel, and searches Google and Naver for where it spread (press, paid influencers, 체험단, communities). Separates seeded from organic virality, builds a dated timeline, and writes Korean reports where every claim has a source and a 확인/추정/가설 label. Use when the user says 이 브랜드 어떻게 마케팅했는지 분석해줘, GTM 역설계, 마케팅 리버스 엔지니어링, 어디서 바이럴됐는지 찾아줘, 이 회사 어떻게 떴는지, 경쟁사 마케팅 전략 뜯어봐줘, 게시물·광고 전부 리스트업해줘, 잘된 게시물 분석해줘, 'how did <brand> grow', 'GTM teardown', 'reverse engineer their marketing', 'list every post and ad and what worked'. Not for finding a brand's ads only (use brand-ads-finder), a call brief on a prospect (use company-sales-brief), a feature/pricing competitor profile (use competitor-profiling), or fixing the user's own copy (use marketing-books)."
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # GTM Teardown
@@ -24,8 +24,8 @@ Standard library only. Tests: `python3 -m unittest discover -s gtm-teardown/test
 
 References, read when the step says so:
 
-- [references/sources.md](references/sources.md): every source, what to record, ad-library reading, the search
-  recipes, demand signals and access rules
+- [references/sources.md](references/sources.md): every source, what to record, the full post inventory, creative and
+  funnel checks, the search recipes, demand signals and access rules
 - [references/analysis-framework.md](references/analysis-framework.md): confidence labels, channel roles, creative
   analysis, STEPPS viral reading, timeline phases, the reconstruction
 - [references/report-template.md](references/report-template.md): the report layout
@@ -81,7 +81,7 @@ Do not guess the user's own product facts; ask.
 1. Pin down the entity: official domain, Korean and English names, legal entity (site footer 상호, Ads
    Transparency's verified advertiser), founders' public names, sub-brands. All later searches use every variant.
    Small brands often don't surface in WebSearch: if the domain is not found in two searches, open a Google
-   search for the brand name in Chrome, where the result page shows the site, the social accounts and the
+   search for the brand name in the chosen browser, where the result page shows the site, the social accounts and the
    link hub together. Don't guess domains; a similar name is often a different business.
 2. Run the stack detector on the home page plus pricing, signup and any campaign or event page you see:
 
@@ -91,7 +91,7 @@ Do not guess the user's own product facts; ask.
    ```
 
 3. Read `stack.md`. If it finds few tools (trackers loaded lazily after the page renders), open the site in the browser and check network
-   requests (`read_network_requests`, filter `facebook|kakao|naver|tiktok|google`) for pixels.
+   requests for pixels (in Claude in Chrome: `read_network_requests`, filter `facebook|kakao|naver|tiktok|google`).
 4. Walk the funnel in the browser, as a visitor: landing page → the free result or trial → the paywall or
    checkout page. Stop before anything that creates an account, submits personal data or pays. Record the
    prices, packages, upsells, discounts and the copy on the paywall, with screenshots in `shots/funnel-*.png`.
@@ -105,25 +105,36 @@ Follow section 1 of [references/sources.md](references/sources.md). Confirm each
 record size, start date, rhythm, format mix and the top posts by reach. Read-only: never follow, like, comment,
 DM or sign up.
 
-**Creative check (browser, not optional).** A caption is not the hook: in short video the hook is the on-screen
-text and the first frame. For the top 10 posts of the main channel and the top 3–5 of each other channel, open
-the post in Chrome, screenshot its first frame into `shots/<platform>-<id>.png`, and write down the on-screen
-text and what the frame shows. On the top 3 posts also read the visible comments (keyword-only comments mean a
-comment gate; real questions or tags mean organic interest). Then open the account's tagged tab, highlights and
-every collab or second account found in the posts, and note the KakaoTalk channel friend count and any app-store
-listing. How: ["Creative and funnel checks"](references/sources.md#creative-and-funnel-checks).
-
-For Instagram, collect every reel's view count from the reels tab and run `ig_reels.py` on it: the
-month-by-month table shows when the account took off and when it cooled. Then read the captions of the top 5–10
-reels and compare comments with likes. Comments several times the likes mean a comment gate (a caption that
-asks for a keyword in the comments in exchange for a DM): that is a lead-capture mechanic, not organic
-discussion, and it belongs in the channel map.
-
 **Full inventory.** List every post on every official channel, not only the top ones, following
 ["Full inventory"](references/sources.md#full-inventory) in sources.md. Save each channel's raw rows in the run
 folder (`ig_raw.txt`, `tt.tsv`, `yt.tsv`, `threads_raw.txt`) in the formats `post_inventory.py` documents. Write
 a `topics.json` for this brand (3–6 topics with Korean regexes taken from the captions you read) so posts can be
 compared by theme.
+
+For Instagram, also collect every reel's view count from the reels tab and run `ig_reels.py` on it: the
+month-by-month table shows when the account took off and when it cooled. Then read the captions of the top 5–10
+reels and compare comments with likes. Comments several times the likes mean a comment gate (a caption that
+asks for a keyword in the comments in exchange for a DM): that is a lead-capture mechanic, not organic
+discussion, and it belongs in the channel map.
+
+Then merge everything into one inventory:
+
+```bash
+python3 "$SKILL_DIR/scripts/post_inventory.py" --out "<RUN>" --brand "<브랜드>" \
+  --ig ig_raw.txt --ig-views reels.tsv --tiktok tt.tsv --tiktok-handle <handle> --youtube yt.tsv \
+  --threads threads_raw.txt --threads-handle <handle> --topics topics.json
+```
+
+Run it from the run folder and pass only the channels the brand has.
+
+**Creative check (browser, not optional).** A caption is not the hook: in short video the hook is the on-screen
+text and the first frame. For the top 10 posts of the main channel and the top 3–5 of each other channel (from
+`inventory.md`), open the post in the chosen browser, screenshot its first frame into `shots/<platform>-<id>.png`,
+and write down the on-screen text and what the frame shows. On the top 3 posts also read the visible comments:
+keyword-only comments confirm a comment gate (described in the reels paragraph of this step); real questions or
+tags mean organic interest. Then open the account's tagged tab, highlights and every collab or second account
+found in the posts, and note the KakaoTalk channel friend count and any app-store listing. How: ["Creative and
+funnel checks"](references/sources.md#creative-and-funnel-checks).
 
 ## Step 4 — Ads, through brand-ads-finder
 
@@ -137,16 +148,6 @@ user wanted them, it also runs its Step 5 and writes `<브랜드>-위닝광고-�
 If brand-ads-finder is not installed, say so, offer `npx skills add callmejustdodo/skills --skill
 brand-ads-finder`, and meanwhile open the ad-library URLs in `stack.md` (brand name and exact website address)
 and record what they show, noting in the coverage table that other-named accounts were not followed.
-
-Then build the post inventory:
-
-```bash
-python3 "$SKILL_DIR/scripts/post_inventory.py" --out "<RUN>" --brand "<브랜드>" \
-  --ig ig_raw.txt --ig-views reels.tsv --tiktok tt.tsv --tiktok-handle <handle> --youtube yt.tsv \
-  --threads threads_raw.txt --threads-handle <handle> --topics topics.json
-```
-
-Run it from the run folder and pass only the channels the brand has.
 
 ## Step 5 — Earned and viral search
 
@@ -162,16 +163,16 @@ evidence (`#광고`/`협찬` label, a brand repost, identical wording across man
 ## Step 6 — Timeline and demand
 
 Follow section 4 of [references/sources.md](references/sources.md): Naver DataLab and Google Trends for the brand
-vs category, Wayback snapshots of the offer, app-store history. Put every dated item from `evidence.md` on one
+vs category, the offer history from Step 2, app-store history. Put every dated item from `evidence.md` on one
 timeline and mark the spikes. Compute dates with code, not by hand.
 
 ## Step 7 — Analyze and verify
 
 Apply [references/analysis-framework.md](references/analysis-framework.md) section by section. Before writing:
 
-- Every browser check in Steps 2–4 (funnel, creative check, brand-ads-finder's per-ad checks) is done, or listed in the coverage
-  table as not checked with the reason. Analysis of hooks cites the on-screen text, not only the caption.
-
+- Every browser check in Steps 2–4 (funnel, creative check, brand-ads-finder's per-ad checks) is done, or listed
+  in the coverage table as not checked with the reason. Analysis of hooks cites the on-screen text, not only the
+  caption.
 - Every claim has a URL in `evidence.md` and a label: `확인`, `추정` (two or more independent signals) or `가설`.
 - No spend, revenue, CAC or conversion figures unless a source states them; Similarweb numbers are marked as
   third-party estimates.
@@ -214,9 +215,8 @@ Then:
 - `detect_stack.py` gets 403 or 0: the site blocks scripts. Read it in the browser and check network requests.
 - Brand name is a common word: add the category, the domain or the Korean legal name to every query, and filter
   ad libraries by page rather than keyword.
-- Meta Ad Library or Google shows nothing under the brand: it may advertise under another page, channel or
-  advertiser (parent company, founder, sub-brand, agency) or not at all. Search the landing domain and the
-  product name before concluding there are no ads. Check Page transparency on the Facebook page, and say which it is.
+- No ads found under the brand: brand-ads-finder searches the website address and every other account name
+  before concluding there are none; report what it concluded and how.
 - Instagram or TikTok behind a login wall in the chosen browser: ask whether to try one of the other two; otherwise
   note it in the coverage table and use search results (`site:instagram.com "<brand>"`) for what is indexed.
 - Very large brand: narrow to the user's focus or the last 12 months, and say so in the report header.
