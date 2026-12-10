@@ -1,6 +1,6 @@
 ---
 name: brand-ads-finder
-description: "Find every ad a brand runs in the public ad libraries (Meta, Google/YouTube, TikTok, LinkedIn, Naver), including ads run from accounts with a different name: searches by brand name, by website address and by each new account found until none appears, then writes a table of every ad with links, accounts, run length, angle and on-screen hook. On request, downloads the winning ads' videos to a chosen folder and writes a scene-by-scene analysis. Use when the user says 이 브랜드 광고 전부 찾아줘, 광고 라이브러리 뒤져줘, 무슨 광고 돌리는지 봐줘, 다른 계정으로 돌리는 광고도 찾아줘, 메타 광고 찾아줘, 유튜브 광고 찾아줘, 위닝 광고 영상 받아줘, 광고 영상 분석해줘, 'find all ads for <brand>', 'what ads are they running'. gtm-teardown calls it for its ad step. Not for a full GTM teardown or a brand's organic posts (use gtm-teardown), or for making ads (use ad-creative)."
+description: "Find every ad a brand runs in the public ad libraries (Meta, Google/YouTube, TikTok, LinkedIn, Naver), including ads run from accounts with a different name: searches by brand name, by website address and by each new account found until none appears, then writes a table of every ad with links, accounts, run length, angle and on-screen hook. On request, downloads the winning ads' videos to a chosen folder and writes a scene-by-scene analysis. Use when the user says 이 브랜드 광고 전부 찾아줘, 광고 라이브러리 뒤져줘, 무슨 광고 돌리는지 봐줘, 다른 계정으로 돌리는 광고도 찾아줘, 메타 광고 찾아줘, 유튜브 광고 찾아줘, 위닝 광고 영상 받아줘, 광고 영상 분석해줘, 'find all ads for <brand>', 'what ads are they running'. gtm-reverse-engineering calls it for its ad step. Not for a full GTM teardown or a brand's organic posts (use gtm-reverse-engineering), or for making ads (use ad-creative)."
 metadata:
   version: 1.1.1
 ---
@@ -29,7 +29,7 @@ SKILL_DIR="$(readlink ~/.claude/skills/brand-ads-finder || echo ~/.claude/skills
 which yt-dlp ffmpeg || true   # only Step 5 needs them
 ```
 
-Run folder: the caller's (gtm-teardown passes its own), else `<working folder>/brand-ads-runs/<YYYY-MM-DD>-<brand-slug>/`.
+Run folder: the caller's (gtm-reverse-engineering passes its own), else `<working folder>/brand-ads-runs/<YYYY-MM-DD>-<brand-slug>/`.
 If the working folder is a Git repository, keep the run folder out of it (`.gitignore`) or ask before committing.
 
 ## Browser (ask once)
@@ -60,7 +60,7 @@ In the same message as the browser question, ask whether the user wants, for the
 - **Video analysis**: hook, scene structure, captions, audio and CTA for each winning ad.
 
 Either can be chosen without the other (analysis needs the files, so analysis alone downloads into
-`<RUN>/videos/`). Skip Step 5 when both are no. When gtm-teardown called this skill, it passes the answers.
+`<RUN>/videos/`). Skip Step 5 when both are no. When gtm-reverse-engineering called this skill, it passes the answers.
 
 Don't guess a domain: find it on the brand's own site or social bio.
 
@@ -110,7 +110,7 @@ with `#` are ignored.
 python3 "$SKILL_DIR/scripts/ad_search.py" report "<RUN>/ads_raw.txt" --out "<RUN>" --brand "<브랜드>" --as-of <YYYY-MM-DD>
 ```
 
-Then write `<RUN>/<브랜드>-광고-전수.md` in Korean (skip it when gtm-teardown called this skill; it uses
+Then write `<RUN>/<브랜드>-광고-전수.md` in Korean (skip it when gtm-reverse-engineering called this skill; it uses
 `ads.md` instead):
 
 1. **Accounts**: every account running the brand's ads, its library, ad count and how it is tied to the brand.

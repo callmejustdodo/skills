@@ -31,6 +31,19 @@ logo with a link back. A fan or reseller account is evidence of word of mouth, n
 | App stores | Launch date, rating count, ranking, "what's new" history (feature launches = campaign hooks) | App Store / Google Play pages |
 | Email / CRM | Signup flow, welcome email, cadence | Only if the user signs up themselves; never with a made-up address |
 
+### Account start
+
+| Platform | Where the creation date is |
+|---|---|
+| Instagram | Profile → ⋯ → "About this account" → "Date joined" (also the country and former usernames) |
+| Facebook page | Page transparency → "Page created" and name changes |
+| YouTube | Channel → About ("Joined") |
+| TikTok, Threads | No join date shown: the first video's or post's date (TikTok: video ID >> 32 is the Unix time) |
+| X | Profile "Joined" month |
+
+A former username or a page renamed from another business means the account was repurposed: its early history
+belongs to that old name, and the brand's own start is the rename date.
+
 Collecting reel view counts. The reels grid is virtualised, so gather while scrolling. In Claude in Chrome on
 `instagram.com/<handle>/reels/`, run this with `javascript_tool`, then read `window.__r` back in slices of about
 55 entries (one long string gets truncated) and save the tokens to `<RUN>/reels_raw.txt`:
@@ -127,6 +140,28 @@ with each name variant (Korean, English, legal entity, product name, founder nam
 "<brand>" sponsored OR "paid partnership" OR "#ad"
 ```
 
+### Sponsored posts
+
+List every one, not a sample. Sources, in this order:
+
+| Where | How |
+|---|---|
+| Instagram | The brand's tagged tab; posts labelled "Paid partnership with <brand>" (brand-ads-finder also finds the ones boosted as ads); hashtags `#<brand>`, `#<brand>협찬`, `#<brand>체험단` |
+| Naver blog | Naver blog search for the brand with 협찬, 원고료, 체험단, 제공받아; read each post's bottom disclosure line |
+| Review-campaign sites | The brand's campaign pages on 레뷰, 리뷰노트, 디너의여왕, 강남맛집, 미블 and similar: the campaign dates and seat count, then the posts that came out of it |
+| YouTube | Search the brand; open videos showing "유료 광고 포함" / "Includes paid promotion" and read descriptions for codes and links |
+| TikTok, Threads, X | Search the brand; the "Paid partnership" label, `#광고`, `#ad`, `#sponsored` |
+| Undisclosed | Posts that carry the brand's link with UTM or a creator coupon code, or the same wording as other sponsored posts, with no label. Report as "광고 표시 없음" with the evidence, never as an accusation |
+
+One row per post in `<RUN>/sponsored.tsv`:
+
+```
+플랫폼|URL|크리에이터 핸들|팔로워|날짜(YYYY-MM-DD)|표시(라벨/#광고/원고료 문구/캠페인/없음)|형식|조회·반응|쿠폰·링크·UTM|캠페인
+```
+
+Group the rows into campaigns (one review-campaign page, or many posts with the same wording and link inside a
+few days). Creator handles are public; leave out private individuals.
+
 **Community virality** (where it spread without the brand)
 
 ```
@@ -136,6 +171,23 @@ with each name variant (Korean, English, legal entity, product name, founder nam
 "<brand>" 후기 OR 내돈내산 OR 솔직후기
 "<brand>" 짤 OR 밈 OR 챌린지
 ```
+
+For a foreign brand, or a Korean brand launched abroad, use the communities of each market it sells in, in that
+market's language (the brand name as written there, plus "review", "scam", "vs", "alternative" or the local
+words):
+
+| Market | Communities |
+|---|---|
+| English-speaking, global | Reddit (`site:reddit.com`, then the brand's and category subreddits), Hacker News (`hn.algolia.com`), Product Hunt, Indie Hackers, X, Quora, YouTube comments; reviews on Trustpilot, G2 or Capterra (B2B), App Store and Google Play |
+| Japan | 5ちゃんねる, Yahoo!知恵袋, note, はてなブックマーク, X (Japanese) |
+| China | 小红书, 知乎, 微博, Bilibili, 豆瓣 |
+| Taiwan | Dcard, PTT |
+| Vietnam, Southeast Asia | Facebook groups, Voz (Vietnam), Kaskus (Indonesia), Pantip (Thailand) |
+
+**In-site search.** Search engines index only part of each community. In the chosen browser, run the brand name
+through the search box of the three to five communities that matter most for the market (in Korea: 더쿠, 에펨,
+디시, 인스티즈, 블라인드, 네이버 카페; elsewhere: Reddit's search or the market's top two above). Sort by date
+to find the earliest mentions. Read only; never post, vote or sign in to a new account.
 
 **Crowdfunding, marketplaces, collaborations**
 

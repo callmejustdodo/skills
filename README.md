@@ -28,7 +28,7 @@ npx skills add callmejustdodo/skills --skill korean-design
 npx skills add callmejustdodo/skills --skill design-patterns
 npx skills add callmejustdodo/skills --skill skill-refactoring
 npx skills add callmejustdodo/skills --skill marketing-books
-npx skills add callmejustdodo/skills --skill gtm-teardown
+npx skills add callmejustdodo/skills --skill gtm-reverse-engineering
 npx skills add callmejustdodo/skills --skill brand-ads-finder
 ```
 
@@ -51,7 +51,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | [`design-patterns`](./design-patterns) | Uses SOLID and the GoF patterns as a decision and review tool for agent-written code and for agent teams: decides whether a change needs a pattern at all, names it so the instruction fixes the structure, reviews a diff or an agent setup for unearned abstractions, and records the decision as a short ADR. |
 | [`skill-refactoring`](./skill-refactoring) | Reviews and tidies an agent skill's folder with the design-patterns rules: one job per skill, a description that routes, SKILL.md as a short entry point with one reference per mode, each rule in one file, mechanical steps in tested scripts. Runs an inventory script, reports findings with the smaller structure, and edits only what the user approves. |
 | [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven bundled marketing-book methods (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue; MIT, from [wondelai/skills](https://github.com/wondelai/skills)) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
-| [`gtm-teardown`](./gtm-teardown) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
+| [`gtm-reverse-engineering`](./gtm-reverse-engineering) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 | [`brand-ads-finder`](./brand-ads-finder) | Finds every ad a brand runs across the Meta, Google/YouTube, TikTok, LinkedIn and Naver ad listings, searching by brand name, by website address and by every other account name it turns up until no new account appears. Reads each ad's details, landing page and first frame, and writes a table of all ads with links, accounts and run length. |
 
 ## Prerequisites
@@ -75,7 +75,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | Node.js 18+, [`gh`](https://cli.github.com) (optional: repository details and settings) | repo-conventions | `brew install node gh && gh auth login` |
 | Node.js 18+ | korean-design | `brew install node` (runs the checker script; no packages to install) |
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
-| Python 3.9+, one browser (Claude in Chrome, [Aside](https://aside.com) or ego lite; the skill asks which), `yt-dlp` (optional: YouTube and TikTok metadata) | gtm-teardown | `brew install yt-dlp` |
+| Python 3.9+, one browser (Claude in Chrome, [Aside](https://aside.com) or ego lite; the skill asks which), `yt-dlp` (optional: YouTube and TikTok metadata) | gtm-reverse-engineering | `brew install yt-dlp` |
 | Python 3.9+, one browser (Claude in Chrome, Aside or ego lite; the skill asks which), `yt-dlp` and `ffmpeg` (optional: winning ad videos) | brand-ads-finder | `brew install yt-dlp ffmpeg` |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
@@ -352,22 +352,22 @@ The skill:
 
 The seven methods are bundled in `marketing-books/books/` (MIT, from wondelai/skills), so nothing else needs installing. It writes files only; it never posts, sends or invents scarcity, reviews or numbers.
 
-### gtm-teardown
+### gtm-reverse-engineering
 
 Trigger by saying things like:
 - "이 브랜드 어떻게 마케팅했는지 분석해줘", "어디서 바이럴됐는지 찾아줘", "GTM 역설계해줘"
-- "광고 라이브러리 뒤져서 무슨 광고 돌리는지 봐줘", "경쟁사 마케팅 전략 뜯어봐줘"
+- "경쟁사 마케팅 전략 뜯어봐줘", "협찬 게시물이랑 커뮤니티 반응까지 다 찾아줘"
 - "인스타·틱톡 게시물이랑 광고 전부 리스트업하고 잘된 거 분석해줘"
 - "how did this brand grow", "reverse engineer their marketing"
 
 The skill:
 1. Pins down the brand (domain, Korean and English names, legal entity, founders) and runs `detect_stack.py` for the pixels, analytics, CRM and official social links on its site, including tools loaded from its script bundles and Google Tag Manager containers
-2. Reads its owned channels (Instagram, Facebook, YouTube, TikTok, Threads, Naver, KakaoTalk channel, app stores) without following, liking or messaging anyone, and lists every post with its views, likes, comments and CTA
+2. Reads its owned channels (Instagram, Facebook, YouTube, TikTok, Threads, Naver, KakaoTalk channel, app stores) without following, liking or messaging anyone, and lists every post with its views, likes, comments and CTA, back to each account's creation date (what it posted first and how long until its first hit)
 3. Finds every ad through the brand-ads-finder skill (including ads run from other-named accounts), and `post_inventory.py` merges every post into `all_posts.csv` and a summary of the top posts per channel with links and medians by hook format, topic and month
-4. Searches Google and Naver for press, paid influencers and 체험단, community threads and collaborations, and traces each viral moment back to its first post to decide whether it was seeded or organic
-5. Builds a dated timeline with search-trend spikes and Instagram reel view history (`ig_reels.py`), and writes two files named after the brand in `gtm-teardown-runs/<date>-<brand>/`: `<브랜드>-GTM-리포트.md` and `<브랜드>-콘텐츠-광고-분석.md` (what performed, with links), with a source and a 확인/추정/가설 label on every claim
+4. Lists every sponsored post (disclosed and undisclosed) into `sponsored.tsv`, searches Google, Naver and the communities of each market the brand sells in (Korean ones, or Reddit, Hacker News, 5ch, 小红书 and others for foreign brands, plus each main community's own search) for press and community threads, and traces each viral moment back to its first post to decide whether it was seeded or organic
+5. Builds a dated timeline with search-trend spikes and Instagram reel view history (`ig_reels.py`), and writes two files named after the brand in `gtm-reverse-engineering-runs/<date>-<brand>/`: `<브랜드>-GTM-리포트.md` and `<브랜드>-콘텐츠-광고-분석.md` (what performed, with links), with a source and a 확인/추정/가설 label on every claim
 
-It asks once which browser to use (Claude in Chrome, Aside or ego lite) and uses it for every browser step. It never states spend or revenue figures no source gives. Tests: `python3 -m unittest discover -s gtm-teardown/tests`.
+It asks once which browser to use (Claude in Chrome, Aside or ego lite) and uses it for every browser step. It never states spend or revenue figures no source gives. Tests: `python3 -m unittest discover -s gtm-reverse-engineering/tests`.
 
 ### brand-ads-finder
 
@@ -382,7 +382,7 @@ The skill:
 4. Writes `ads.csv`, `ads.md` and `<브랜드>-광고-전수.md` (accounts, the longest-running ads with links, angles and hooks, coverage) with `ad_search.py report`
 5. If the user wants it, downloads the winning ads' original videos to a folder they choose and writes `<브랜드>-위닝광고-영상분석.md` (first-3-second hook, timestamped scenes, captions, voice-over, CTA timing, shared patterns) from frames and audio cut by `ad_video.py`
 
-gtm-teardown uses it for its ad step. Tests: `python3 -m unittest discover -s brand-ads-finder/tests`.
+gtm-reverse-engineering uses it for its ad step. Tests: `python3 -m unittest discover -s brand-ads-finder/tests`.
 
 ## Config (`.env`)
 

@@ -1,6 +1,6 @@
 """post_inventory.py를 검증한다.
 
-    python3 -m unittest discover -s gtm-teardown/tests
+    python3 -m unittest discover -s gtm-reverse-engineering/tests
 """
 import csv
 import json

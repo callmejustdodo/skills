@@ -1,6 +1,6 @@
 """detect_stack.py를 네트워크 없이 검증한다.
 
-    python3 -m unittest discover -s gtm-teardown/tests
+    python3 -m unittest discover -s gtm-reverse-engineering/tests
 
 마지막 테스트만 localhost http.server로 가짜 사이트를 띄워 main()을 끝까지 돌린다 (GTM 조회는 끈다).
 """
