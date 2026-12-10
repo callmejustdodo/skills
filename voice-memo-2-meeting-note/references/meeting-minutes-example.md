@@ -2,7 +2,7 @@
 
 Below is a real example of well-structured meeting minutes generated from a transcript and raw notes.
 Use this as the gold standard for format, tone, and level of synthesis when building the
-**4b diarize/meeting** output (Step 4b of `SKILL.md`).
+**diarize/meeting** output ([meeting-minutes.md](meeting-minutes.md)).
 
 This example is markdown; in `voice-memo-2-meeting-note` you render the same structure as Notion
 blocks — the markdown `## N. Topic` → `heading_3`, `**Q. …?**` → a bold-led `paragraph`,

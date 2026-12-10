@@ -66,7 +66,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | [`uv`](https://docs.astral.sh/uv/) | card-news-publish | `brew install uv` |
 | Slack app (Socket Mode), Meta Instagram/Threads tokens, Supabase project | card-news-publish | See [`card-news-publish/SKILL.md`](./card-news-publish/SKILL.md); keys go in `card-news-publish/.env` |
 | Node.js 18+ + one-time build | korean-tax-invoice | `cd korean-tax-invoice && npm install && npm run build` |
-| `OBSIDIAN_VAULT` | client-call-debrief | Vault root path in the repo `.env` |
+| `OBSIDIAN_VAULT` | voice-memo-2-meeting-note, client-call-debrief | Vault root path in the repo `.env` |
 | A1 Gallery plugin, Image Deep Research plugin | landing-redesign | `claude plugin install` from the Anthropic plugin directory |
 | [`21st`](https://21st.dev) CLI | landing-redesign | `npm i -g @21st-dev/cli && 21st login` |
 | `design-taste-frontend` and `tastemaker` skills | landing-redesign | `npx skills add` (inspector and contrast/motion checks) |
@@ -133,7 +133,10 @@ The skill:
 1. Picks up audio from Apple Voice Memos or an explicit file path
 2. Transcribes via ElevenLabs Scribe v2 (with speaker diarization for meetings)
 3. Generates a structured summary (thematic Q&A for meetings, detailed write-up for lectures)
-4. Creates a Notion page with the summary + a raw transcript sub-page
+4. Saves the summary and the raw transcript as two linked notes in the Obsidian vault (`OBSIDIAN_VAULT` in `.env`)
+5. Only when asked, mirrors them to a Notion page with a raw transcript sub-page
+
+Tests: `python3 -m unittest discover -s voice-memo-2-meeting-note/tests`.
 
 ### mac-lag-doctor
 

@@ -18,6 +18,7 @@ node repo-conventions/scripts/check-documentation.mjs --exclude repo-conventions
 node --test repo-conventions/tests/check-documentation.test.mjs                              # link checker tests
 node --test korean-design/tests/check-korean-ui.test.mjs                                     # Korean UI checker tests
 node --test skill-refactoring/tests/skill-inventory.test.mjs                                 # skill inventory tests
+python3 -m unittest discover -s voice-memo-2-meeting-note/tests                              # transcript script tests
 ```
 
 A skill not listed here says in its `SKILL.md` or test file how its tests run. The link check leaves out `repo-conventions/templates/`, whose links resolve only in the repositories the templates are copied into.
