@@ -1,8 +1,8 @@
 ---
 name: design-patterns
-description: "Use SOLID and the GoF design patterns as a decision and review tool when an agent writes code or when you set up an agent or a team of agents. Decides whether a change needs a pattern at all (three questions, with 'keep the simple code' as the default answer), names the pattern so the instruction pins the structure, reviews a diff for SOLID violations and pattern red flags (an interface with one implementation, a factory that always builds the same object, a hidden global), records the decision as a short ADR, and applies the same rules to agent roles, tool sets, handoffs and orchestration. Use when the user says 디자인 패턴 적용해줘, 이거 무슨 패턴 써야 돼, 패턴으로 리팩터링해줘, 과설계인지 봐줘, SOLID 위반 찾아줘, 설계 리뷰해줘, 에이전트 팀 구성해줘, 에이전트 역할 나눠줘, 서브에이전트 설계 봐줘, 'which pattern fits here', 'is this over-engineered', 'review this design', 'design an agent team'. Not for UI or visual design patterns (use korean-design or a frontend design skill), and not for bug hunting in a diff (use a code review)."
+description: "Use SOLID and the GoF patterns to decide and review when an agent writes code or sets up an agent team. Decides whether a change needs a pattern at all, names the pattern so the instruction pins the structure, reviews a diff for SOLID violations and unearned abstractions, checks readability (names, abstraction levels, side effects, errors, tests), records the decision as a short ADR, and applies the same rules to agent roles, tool sets, handoffs and orchestration. Use when the user says 디자인 패턴 적용해줘, 이거 무슨 패턴 써야 돼, 패턴으로 리팩터링해줘, 과설계인지 봐줘, SOLID 위반 찾아줘, 클린코드 관점에서 봐줘, 설계 리뷰해줘, 에이전트 팀 구성해줘, 에이전트 역할 나눠줘, 서브에이전트 설계 봐줘, 'which pattern fits here', 'is this over-engineered', 'review this design', 'design an agent team'. Not for UI design patterns (use korean-design), bug hunting (use a code review) or a skill's own folder (use skill-refactoring)."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Design Patterns
@@ -23,7 +23,7 @@ for a change you expect. Without evidence the change is coming, keep the simple 
 | Mode | When | Output | Reference |
 |---|---|---|---|
 | **Design (code)** | Before a structural change: "which pattern", "make this easier to extend" | Decision, named structure, instruction for the implementing agent, ADR | [code-patterns.md](references/code-patterns.md) |
-| **Review (code)** | A diff, branch or file exists: "is this over-engineered", "SOLID 위반 찾아줘" | Findings by severity, each with a smaller alternative | [code-patterns.md](references/code-patterns.md) |
+| **Review (code)** | A diff, branch or file exists: "is this over-engineered", "SOLID 위반 찾아줘", "클린코드 관점에서 봐줘" | Findings by severity, each with a smaller alternative | [code-patterns.md](references/code-patterns.md), then [readability.md](references/readability.md) |
 | **Design (agents)** | Setting up an agent, subagents or a team: "에이전트 팀 구성해줘" | Roles with contracts, tool sets, flow, what stays a single agent | [agent-teams.md](references/agent-teams.md) |
 | **Review (agents)** | Agent definitions, prompts or an orchestration script exist | Findings by severity, each with a smaller alternative | [agent-teams.md](references/agent-teams.md) |
 
@@ -92,8 +92,11 @@ Verify the participants exist, the selection point is single, and nothing from "
 3. **Missing structure** — the same conditional edited in several places, a class with several reasons to change,
    business logic bound to a concrete SDK
 4. **Hidden dependencies** — globals and singletons reached from inside, state that survives between tests
+5. **Readability** (code only) — names, mixed levels of abstraction, hidden side effects, swallowed errors, unreadable tests
+   (cues and the rules left out on purpose in [readability.md](references/readability.md))
 
-Give a verdict per finding: remove, simplify, keep, or add. Do not rewrite code in a review unless asked.
+Give a verdict per finding: remove, simplify, keep, or add. Readability findings use the verdicts in
+[readability.md](references/readability.md) instead. Do not rewrite code in a review unless asked.
 
 ## Step 5 — Record the decision (ADR)
 
