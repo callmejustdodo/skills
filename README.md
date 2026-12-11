@@ -30,6 +30,7 @@ npx skills add callmejustdodo/skills --skill skill-refactoring
 npx skills add callmejustdodo/skills --skill marketing-books
 npx skills add callmejustdodo/skills --skill gtm-reverse-engineering
 npx skills add callmejustdodo/skills --skill brand-ads-finder
+npx skills add callmejustdodo/skills --skill competitor-purchase-teardown
 ```
 
 ## Skills
@@ -53,6 +54,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven bundled marketing-book methods (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue; MIT, from [wondelai/skills](https://github.com/wondelai/skills)) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
 | [`gtm-reverse-engineering`](./gtm-reverse-engineering) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 | [`brand-ads-finder`](./brand-ads-finder) | Finds every ad a brand runs across the Meta, Google/YouTube, TikTok, LinkedIn and Naver ad listings, searching by brand name, by website address and by every other account name it turns up until no new account appears. Reads each ad's details, landing page and first frame, and writes a table of all ads with links, accounts and run length. |
+| [`competitor-purchase-teardown`](./competitor-purchase-teardown) | Buys a competitor's paid web product as a real customer and takes it apart: records the purchase in a headed real Chrome (video, HAR with response bodies, trace, timed screenshots) while you sign in and pay, analyzes the recording offline (API shapes, result delivery, analytics events, model names and the token and cost fields the service leaks), writes a masked summary (price, payment and PG, timings, refund policy, service period, footer), and can estimate the generation prompt and test it on the same model. Never pays, signs in or sends extra requests to the service. |
 
 ## Prerequisites
 
@@ -77,6 +79,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
 | Python 3.9+, one browser (Claude in Chrome, [Aside](https://aside.com) or ego lite; the skill asks which), `yt-dlp` (optional: YouTube and TikTok metadata) | gtm-reverse-engineering | `brew install yt-dlp` |
 | Python 3.9+, one browser (Claude in Chrome, Aside or ego lite; the skill asks which), `yt-dlp` and `ffmpeg` (optional: winning ad videos) | brand-ads-finder | `brew install yt-dlp ffmpeg` |
+| Node.js 18+, Google Chrome, Playwright (`PLAYWRIGHT_FROM` points at a folder that has it), Python 3.9+, Google Drive for desktop (optional: videos move there), `GEMINI_API_KEY` (optional: prompt tests) | competitor-purchase-teardown | `npm i playwright` in any folder |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
 ## Setup
@@ -386,6 +389,21 @@ The skill:
 5. If the user wants it, downloads the winning ads' original videos to a folder they choose and writes `<브랜드>-위닝광고-영상분석.md` (first-3-second hook, timestamped scenes, captions, voice-over, CTA timing, shared patterns) from frames and audio cut by `ad_video.py`
 
 gtm-reverse-engineering uses it for its ad step. Tests: `python3 -m unittest discover -s brand-ads-finder/tests`.
+
+### competitor-purchase-teardown
+
+Trigger by saying things like:
+- "경쟁사 결제해서 분석해줘", "이 서비스 사서 뜯어봐", "결제 흐름 녹화해줘"
+- "HAR 분석해줘", "경쟁사 API에 뭐가 노출되는지 봐줘", "결과물 보고 프롬프트 역추정해줘"
+
+The skill:
+1. Opens real Chrome with a per-service profile through `record.mjs` (video, HAR with bodies, trace, navigation log) and drives it with `drive.mjs` (screenshots, timed step marks, page text). You sign in, type codes and pay; it suggests a phone easy-pay so no card number is typed, and pauses recording if one must be
+2. Uses each product the purchase covers, reads the terms, refund policy and footer, and stops with `stop.sh` (the video moves to Google Drive)
+3. Analyzes the HAR offline with `har_tools.py`: API map, result delivery (POST, polling, SSE or Firestore streams), generation timings, analytics events, and model, token and cost records
+4. Writes a masked summary; raw reports, HAR and video stay outside any repository
+5. On request, drafts the likely generation prompt from the output schema and measured structure, runs it with `gemini_run.py` and compares with `compare_outputs.py`
+
+It sends no request beyond what the page does in normal use. Tests: `python3 -m unittest discover -s competitor-purchase-teardown/tests`.
 
 ## Config (`.env`)
 
