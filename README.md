@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a skill-refactoring reviewer that applies the same rules to a skill's own folder, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a skill-refactoring reviewer that applies the same rules to a skill's own folder, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, a Reels safe-zone checker that finds text hidden behind Instagram's buttons and caption, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -30,6 +30,7 @@ npx skills add callmejustdodo/skills --skill skill-refactoring
 npx skills add callmejustdodo/skills --skill marketing-books
 npx skills add callmejustdodo/skills --skill gtm-reverse-engineering
 npx skills add callmejustdodo/skills --skill brand-ads-finder
+npx skills add callmejustdodo/skills --skill reels-safe-zone
 ```
 
 ## Skills
@@ -53,6 +54,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | [`marketing-books`](./marketing-books) | Diagnoses one offer, landing page, pitch or email, routes it through one to three of seven bundled marketing-book methods (positioning, offer, StoryBrand, Made to Stick, Contagious, scorecard quiz, Predictable Revenue; MIT, from [wondelai/skills](https://github.com/wondelai/skills)) in dependency order, scores it before and after, and writes the revised asset and a report. Never invents proof. |
 | [`gtm-reverse-engineering`](./gtm-reverse-engineering) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 | [`brand-ads-finder`](./brand-ads-finder) | Finds every ad a brand runs across the Meta, Google/YouTube, TikTok, LinkedIn and Naver ad listings, searching by brand name, by website address and by every other account name it turns up until no new account appears. Reads each ad's details, landing page and first frame, and writes a table of all ads with links, accounts and run length. |
+| [`reels-safe-zone`](./reels-safe-zone) | Applies the Instagram Reels safe zone to 9:16 video: finds on-screen text covered by the buttons or caption, checks eye height, burns captions into the safe slot from an SRT, and makes guide PNGs for CapCut and Premiere. |
 
 ## Prerequisites
 
@@ -77,6 +79,7 @@ npx skills add callmejustdodo/skills --skill brand-ads-finder
 | `BOLTA_API_KEY` | korean-tax-invoice | [Bolta](https://app.bolta.io) → 개발자센터 → API 키 (`test_` = virtual, `live_` = real); goes in `korean-tax-invoice/.env` or your shell |
 | Python 3.9+, one browser (Claude in Chrome, [Aside](https://aside.com) or ego lite; the skill asks which), `yt-dlp` (optional: YouTube and TikTok metadata) | gtm-reverse-engineering | `brew install yt-dlp` |
 | Python 3.9+, one browser (Claude in Chrome, Aside or ego lite; the skill asks which), `yt-dlp` and `ffmpeg` (optional: winning ad videos) | brand-ads-finder | `brew install yt-dlp ffmpeg` |
+| `uv`, `ffmpeg`; macOS with Swift for automatic text and face detection (elsewhere you judge from the contact sheet) | reels-safe-zone | `brew install uv ffmpeg`, `xcode-select --install` |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
 ## Setup
@@ -386,6 +389,19 @@ The skill:
 5. If the user wants it, downloads the winning ads' original videos to a folder they choose and writes `<브랜드>-위닝광고-영상분석.md` (first-3-second hook, timestamped scenes, captions, voice-over, CTA timing, shared patterns) from frames and audio cut by `ad_video.py`
 
 gtm-reverse-engineering uses it for its ad step. Tests: `python3 -m unittest discover -s brand-ads-finder/tests`.
+
+### reels-safe-zone
+
+Trigger by saying things like:
+- "이 릴스 자막 가려지는지 봐줘", "안전지대 확인해줘", "릴스 올리기 전에 확인해줘"
+- "릴스에 자막 넣어줘", "캡컷에 올릴 안전지대 템플릿 만들어줘"
+
+What it does:
+1. Checks a video or image: lists text in the covered zones with its time and position, checks eye height, and writes a contact sheet with the zones drawn on
+2. Burns captions from an SRT into the safe caption slot, shrinking or wrapping long lines
+3. Makes transparent guide PNGs for the top track of CapCut or Premiere
+
+The coordinates come from a creator's template, not from Instagram. It cannot move captions already burned into a video. Tests: `uv run --with pillow python -m unittest discover -s reels-safe-zone/tests`.
 
 ## Config (`.env`)
 
