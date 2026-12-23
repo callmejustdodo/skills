@@ -1,6 +1,6 @@
 # Dodo’s Skills
 
-Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a skill-refactoring reviewer that applies the same rules to a skill's own folder, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, a Reels safe-zone checker that finds text hidden behind Instagram's buttons and caption, and an ntfy push notification for when Claude Code finishes.
+Reusable AI agent skills for Claude Code and other coding agents. Includes a meeting follow-up email drafter, a voice memo → Notion pipeline, a macOS performance doctor, a product planning interviewer, a Slack-approved card-news publisher for Instagram and Threads, a Korean e-tax-invoice issuer, a client-call debrief that finds a client's hurdles and plans follow-ups, a landing-page redesigner that shows reference-based directions before building and deploys the result, a repo-conventions setup that gives a repository its agent rules, pull request and issue templates, and a docs link check, a design-patterns guide that decides when agent-written code or an agent team needs a pattern and when it does not, a skill-refactoring reviewer that applies the same rules to a skill's own folder, a marketing-book router that bundles seven book methods and runs the right ones on one offer or page, a GTM teardown that reverse-engineers how a brand marketed itself from its channels, ad libraries and where it went viral, a Reels safe-zone checker that finds text hidden behind Instagram's buttons and caption, a bilingual captioner that puts English under Korean captions, and an ntfy push notification for when Claude Code finishes.
 
 [![skills.sh](https://skills.sh/b/callmejustdodo/skills)](https://skills.sh/callmejustdodo/skills)
 
@@ -31,6 +31,7 @@ npx skills add callmejustdodo/skills --skill marketing-books
 npx skills add callmejustdodo/skills --skill gtm-reverse-engineering
 npx skills add callmejustdodo/skills --skill brand-ads-finder
 npx skills add callmejustdodo/skills --skill reels-safe-zone
+npx skills add callmejustdodo/skills --skill bilingual-captions
 ```
 
 ## Skills
@@ -55,6 +56,7 @@ npx skills add callmejustdodo/skills --skill reels-safe-zone
 | [`gtm-reverse-engineering`](./gtm-reverse-engineering) | Reverse-engineers a brand's go-to-market from public evidence: official channels, Meta/Google/LinkedIn/TikTok ad libraries, the pixels and tools on its site, and Google/Naver searches for press, paid influencers, 체험단 and community threads. Separates seeded from organic virality, builds a timeline, and writes a Korean report where every claim has a source and a 확인/추정/가설 label. |
 | [`brand-ads-finder`](./brand-ads-finder) | Finds every ad a brand runs across the Meta, Google/YouTube, TikTok, LinkedIn and Naver ad listings, searching by brand name, by website address and by every other account name it turns up until no new account appears. Reads each ad's details, landing page and first frame, and writes a table of all ads with links, accounts and run length. |
 | [`reels-safe-zone`](./reels-safe-zone) | Applies the Instagram Reels safe zone to 9:16 video: finds on-screen text covered by the buttons or caption, checks eye height, burns captions into the safe slot from an SRT, and makes guide PNGs for CapCut and Premiere. |
+| [`bilingual-captions`](./bilingual-captions) | Puts English under Korean video captions: translates by sentence, checks timing and reading speed, burns both languages in (or only the English, under Korean already in the picture), and exports SRT files for CapCut and YouTube. |
 
 ## Prerequisites
 
@@ -80,6 +82,7 @@ npx skills add callmejustdodo/skills --skill reels-safe-zone
 | Python 3.9+, one browser (Claude in Chrome, [Aside](https://aside.com) or ego lite; the skill asks which), `yt-dlp` (optional: YouTube and TikTok metadata) | gtm-reverse-engineering | `brew install yt-dlp` |
 | Python 3.9+, one browser (Claude in Chrome, Aside or ego lite; the skill asks which), `yt-dlp` and `ffmpeg` (optional: winning ad videos) | brand-ads-finder | `brew install yt-dlp ffmpeg` |
 | `uv`, `ffmpeg`; macOS with Swift for automatic text and face detection (elsewhere you judge from the contact sheet) | reels-safe-zone | `brew install uv ffmpeg`, `xcode-select --install` |
+| `uv`, `ffmpeg`, a Korean font (Pretendard, or the one that ships with macOS) | bilingual-captions | `brew install uv ffmpeg` |
 | `jq`, `curl` + the [ntfy app](https://ntfy.sh) | ntfy-done-hook | Both CLIs ship with macOS 15+; subscribe to your topic in the app |
 
 ## Setup
@@ -402,6 +405,19 @@ What it does:
 3. Makes transparent guide PNGs for the top track of CapCut or Premiere
 
 The coordinates come from a creator's template, not from Instagram. It cannot move captions already burned into a video. Tests: `uv run --with pillow python -m unittest discover -s reels-safe-zone/tests`.
+
+### bilingual-captions
+
+Trigger by saying things like:
+- "영어 자막 병기해줘", "한영 자막 넣어줘", "이 영상에 영어 자막 추가해줘"
+
+What it does:
+1. Takes the Korean and its timing from an SRT, from captions already in the picture, or from a transcript
+2. Translates by sentence and shares the English across the cues, keeping comment keywords in Korean so auto-replies still work
+3. Burns both languages in, clear of Instagram's buttons on 9:16, or adds only the English under burned-in Korean
+4. Exports one two-line SRT, or separate `ko.srt` and `en.srt`
+
+It does not transcribe by itself, and English added under burned-in Korean stays at one height. Tests: `uv run --with pillow python -m unittest discover -s bilingual-captions/tests`.
 
 ## Config (`.env`)
 
